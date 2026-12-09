@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design Space | Dashboard Analítico (Acesso Restrito)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#eef7fc', 100: '#d8eef9', 600: '#0d78b2', 700: '#0a5e8c', 900: '#073c59' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+    .likert-btn.selected {
+      background-color: #0d78b2;
+      color: #ffffff;
+      border-color: #0d78b2;
+      box-shadow: 0 4px 12px rgba(13, 120, 178, 0.28);
+    }
+    .cat-escopo { --cat: #e05a2b; --cat-bg: #fff4ef; --cat-border: #ffd2c2; }
+    .cat-pedagogico { --cat: #078a46; --cat-bg: #eefbf3; --cat-border: #b8eccb; }
+    .cat-metodos { --cat: #c97d0c; --cat-bg: #fff9eb; --cat-border: #fde2a7; }
+    .cat-suporte { --cat: #6d32ab; --cat-bg: #f6f0fc; --cat-border: #dec9f5; }
+    .cat-badge { background-color: var(--cat-bg); color: var(--cat); border: 1px solid var(--cat-border); }
+    .cat-bar { background-color: var(--cat); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Design Space — Validação Docente</h1>
+          <p class="text-xs text-slate-500 hidden sm:block truncate">PPGI / UFPB • Avaliação da Aprendizagem Colaborativa em ES</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 flex items-center gap-1.5">
+          <span id="dash-lock-icon" class="inline-flex items-center"><i data-lucide="lock" class="w-3.5 h-3.5 text-slate-500"></i></span>
+          <span>Painel do Pesquisador</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <section id="view-dashboard" class="space-y-6">
+
+      <!-- Lock Screen -->
+      <div id="dash-auth-gate" class="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm text-center space-y-5 mt-8">
+        <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
+          <i data-lucide="lock" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Área Restrita do Pesquisador</h2>
+          <p class="text-sm text-slate-500 mt-1">Digite sua senha de acesso para visualizar as respostas, métricas e exportar para a planilha.</p>
+        </div>
+        <form id="dash-login-form" class="space-y-3 text-left">
+          <div>
+            <label for="dash-password-input" class="block text-xs font-semibold text-slate-700 mb-1">Senha de Acesso</label>
+            <input id="dash-password-input" type="password" placeholder="Digite a senha..." autocomplete="current-password"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600" />
+            <p id="dash-login-error" class="hidden text-xs text-red-600 mt-1.5 font-medium">Senha incorreta. Tente novamente.</p>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white font-semibold text-sm hover:bg-brand-700 transition shadow-sm">
+            Desbloquear Dashboard
+          </button>
+        </form>
+      </div>
+
+      <!-- Unlocked Dashboard Content -->
+      <div id="dash-content" class="hidden space-y-6">
+
+        <!-- Dashboard Header & Actions -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900">Painel Analítico — Design Space</h2>
+              <span id="sync-status-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">Armazenamento Local</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Acompanhamento exclusivo das respostas coletadas do questionário docente.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-open-sheets-modal" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition flex items-center gap-1.5">
+              <i data-lucide="sheet" class="w-4 h-4 text-emerald-600"></i>
+              <span>Conectar Google Sheets</span>
+            </button>
+            <button id="btn-sync-sheets" type="button" class="hidden px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span>Sincronizar Planilha</span>
+            </button>
+            <label class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4 text-brand-600"></i>
+              <span>Importar CSV</span>
+              <input id="input-import-csv" type="file" accept=".csv" class="hidden" />
+            </label>
+            <button id="btn-export-csv" type="button" class="px-3 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Exportar CSV</span>
+            </button>
+            <button id="btn-demo-data" type="button" class="px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 text-amber-800 text-xs font-semibold hover:bg-amber-100 transition flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>Simular Dados</span>
+            </button>
+            <button id="btn-change-pass" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition flex items-center gap-1.5" title="Alterar senha">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </button>
+            <button id="btn-lock-dash" type="button" class="px-3 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-semibold hover:bg-red-100 transition flex items-center gap-1.5">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+              <span>Bloquear</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label for="filter-ies" class="block text-xs font-semibold text-slate-600 mb-1">Categoria da IES</label>
+            <select id="filter-ies" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50">
+              <option value="">Todas as categorias</option>
+              <option value="Pública federal">Pública federal</option>
+              <option value="Pública estadual">Pública estadual</option>
+              <option value="Pública municipal">Pública municipal</option>
+              <option value="Privada">Privada</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-titulacao" class="block text-xs font-semibold text-slate-600 mb-1">Maior Titulação</label>
+            <select id="filter-titulacao" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50">
+              <option value="">Todas as titulações</option>
+              <option value="Especialização">Especialização</option>
+              <option value="Mestrado">Mestrado</option>
+              <option value="Doutorado">Doutorado</option>
+              <option value="Pós-doutorado">Pós-doutorado</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-es" class="block text-xs font-semibold text-slate-600 mb-1">Ministra Eng. de Software</label>
+            <select id="filter-es" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-slate-50">
+              <option value="">Todos</option>
+              <option value="Sim">Sim</option>
+              <option value="Não">Não</option>
+            </select>
+          </div>
+          <div class="flex items-end gap-2">
+            <button id="btn-clear-filters" type="button" class="w-full py-2 px-3 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+              Limpar Filtros
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Row -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Respostas Válidas</p>
+            <p id="kpi-total" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">0</p>
+            <p id="kpi-total-sub" class="text-xs text-slate-400 mt-1">Aceitaram o TCLE</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Relevância Média</p>
+            <p id="kpi-relevancia" class="text-2xl sm:text-3xl font-extrabold text-brand-600 mt-1">—</p>
+            <p id="kpi-relevancia-dp" class="text-xs text-slate-500 font-medium mt-1">DP: — • Escala 1 a 4</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Clareza Média</p>
+            <p id="kpi-clareza" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1">—</p>
+            <p id="kpi-clareza-dp" class="text-xs text-slate-500 font-medium mt-1">DP: — • Escala 1 a 4</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Agrupamento Médio</p>
+            <p id="kpi-agrupamento" class="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">—</p>
+            <p id="kpi-agrupamento-dp" class="text-xs text-slate-500 font-medium mt-1">DP: — • Escala 1 a 4</p>
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">Distribuição por Dimensão — Boxplot (D1–D12)</h3>
+                <p class="text-xs text-slate-500">Mínimo, Q1, Mediana, Q3, Máximo e Média ± DP para Relevância, Clareza e Agrupamento</p>
+              </div>
+            </div>
+            <div class="relative h-72">
+              <canvas id="chart-dimensions"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Compreensão Geral (N1.1)</h3>
+            <p class="text-xs text-slate-500 mb-4">O Design Space é compreensível ao público-alvo?</p>
+            <div class="relative h-72">
+              <canvas id="chart-comprehension"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile Charts -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-3">Perfil: Categoria da IES</h3>
+            <div class="relative h-64">
+              <canvas id="chart-ies"></canvas>
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-3">Perfil: Tempo de Atuação Docente</h3>
+            <div class="relative h-64">
+              <canvas id="chart-tempo"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Advanced Analytics Grid (5 New Charts) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Matriz Relevância × Clareza (D1–D12)</h3>
+            <p class="text-xs text-slate-500 mb-3">Quadrantes com corte em 3,0 — identifica dimensões prioritárias para revisão</p>
+            <div class="relative h-72">
+              <canvas id="chart-matrix"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Radar por Categoria do Design Space</h3>
+            <p class="text-xs text-slate-500 mb-3">Médias consolidadas nos 4 macroblocos</p>
+            <div class="relative h-72">
+              <canvas id="chart-radar-cat"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Distribuição Likert 100% (Notas 1 a 4 por Dimensão)</h3>
+              <p class="text-xs text-slate-500">Proporção exata de respostas em cada nível da escala</p>
+            </div>
+            <select id="likert-metric-select" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 text-slate-700">
+              <option value="rel">Critério: Relevância</option>
+              <option value="cla">Critério: Clareza</option>
+              <option value="agr">Critério: Agrupamento</option>
+            </select>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chart-likert-stacked"></canvas>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Ranking de Divergência (Desvio Padrão)</h3>
+            <p class="text-xs text-slate-500 mb-3">Dimensões ordenadas do maior para o menor DP médio</p>
+            <div class="relative h-80">
+              <canvas id="chart-sd-ranking"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">Comparativo por Perfil Docente</h3>
+                <p class="text-xs text-slate-500">Médias conforme experiência em ES ou projetos</p>
+              </div>
+              <select id="profile-compare-select" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50 text-slate-700">
+                <option value="a9">A9: Ministra Eng. Software</option>
+                <option value="a10">A10: Uso de Projetos em Grupo</option>
+              </select>
+            </div>
+            <div class="relative h-80">
+              <canvas id="chart-profile-compare"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Qualitative Suggestions & Responses Table -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 mb-1">Sugestões Abertas por Dimensão &amp; Geral</h3>
+            <p class="text-xs text-slate-500 mb-4">Contribuições textuais enviadas em X1.4 e N1.2</p>
+            <div id="qualitative-list" class="space-y-3 max-h-80 overflow-y-auto pr-1 text-sm"></div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">Registros Individuais</h3>
+                <p class="text-xs text-slate-500">Últimas respostas coletadas</p>
+              </div>
+              <button id="btn-clear-all-data" type="button" class="text-xs font-semibold text-red-600 hover:underline">Limpar Locais</button>
+            </div>
+            <div class="overflow-x-auto max-h-80">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="py-2 pr-3 font-semibold">Data</th>
+                    <th class="py-2 pr-3 font-semibold">IES</th>
+                    <th class="py-2 pr-3 font-semibold">Titulação</th>
+                    <th class="py-2 pr-3 font-semibold">Média</th>
+                    <th class="py-2 font-semibold">N1.1</th>
+                  </tr>
+                </thead>
+                <tbody id="responses-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Google Sheets Integration Modal -->
+  <div id="modal-sheets" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-slate-200 p-6 space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Integração com Google Sheets</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Conecte o site à sua planilha privada no Google Drive via Apps Script.</p>
+        </div>
+        <button id="btn-close-sheets-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+        <p class="font-semibold">Planilha criada no seu Drive:</p>
+        <a href="https://docs.google.com/spreadsheets/d/1o0kqC00gIerU05FMCsLbPnCgFp2CsMdDly8ugYC2i8Q/edit" target="_blank" rel="noopener noreferrer" class="underline font-medium break-all">
+          Design Space (Questionário - Professores) - Respostas
+        </a>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="gas-url-input" class="block text-xs font-semibold text-slate-700 mb-1">URL do Web App (Google Apps Script)</label>
+          <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+        </div>
+        <div>
+          <label for="gas-token-input" class="block text-xs font-semibold text-slate-700 mb-1">Token Secreto de Leitura (para o Dashboard)</label>
+          <input id="gas-token-input" type="text" placeholder="Ex.: ufpb-design-space-2026"
+            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" />
+        </div>
+        <button id="btn-save-gas-config" type="button" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-700 transition">
+          Salvar Configuração
+        </button>
+      </div>
+
+      <div class="border-t border-slate-200 pt-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-slate-800">Código para colar em Extensões &gt; Apps Script na Planilha:</p>
+          <button id="btn-copy-gas-code" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>Copiar Código</span>
+          </button>
+        </div>
+        <pre id="gas-code-block" class="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-[11px] overflow-x-auto leading-relaxed font-mono"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div id="modal-password" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Alterar Senha do Dashboard</h3>
+        <button id="btn-close-pass-modal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="new-pass-input" class="block text-xs font-semibold text-slate-700 mb-1">Nova Senha (mín. 4 caracteres)</label>
+          <input id="new-pass-input" type="password" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <button id="btn-save-new-pass" type="button" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition">
+          Salvar Nova Senha
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA DEFINITIONS (FROM DRIVE) ====================
+    const CATEGORIES = {
+      escopo: { name: 'Escopo e Propósito', css: 'cat-escopo', desc: 'Define a intenção, o foco e a unidade da avaliação.' },
+      pedagogico: { name: 'Delineamento Pedagógico', css: 'cat-pedagogico', desc: 'Caracteriza competências, temporalidade e responsáveis pelo julgamento avaliativo.' },
+      metodos: { name: 'Métodos e Recursos', css: 'cat-metodos', desc: 'Reúne evidências, instrumentos e procedimentos empregados na análise.' },
+      suporte: { name: 'Suporte Tecnológico e Consequência', css: 'cat-suporte', desc: 'Explicita o papel da tecnologia e as ações pedagógicas decorrentes da avaliação.' }
+    };
+
+    const DIMENSIONS = [
+      {
+        id: 'D1', code: 'B1', letter: 'B', name: 'Finalidade', category: 'escopo',
+        def: 'Função desempenhada pela avaliação no processo educativo.',
+        alternatives: ['Diagnóstica', 'Formativa', 'Somativa']
+      },
+      {
+        id: 'D2', code: 'C1', letter: 'C', name: 'Objeto', category: 'escopo',
+        def: 'Aspecto do projeto ou da aprendizagem que constitui o foco avaliativo.',
+        alternatives: ['Produto Desenvolvido', 'Processo de Trabalho', 'Pessoas e Suas Interações', 'Processo, Produto e Pessoas']
+      },
+      {
+        id: 'D3', code: 'D1', letter: 'D', name: 'Granularidade', category: 'escopo',
+        def: 'Unidade na qual o desempenho é analisado.',
+        alternatives: ['Individual', 'Grupo', 'Individual e Grupo']
+      },
+      {
+        id: 'D4', code: 'E1', letter: 'E', name: 'Competência Avaliada', category: 'pedagogico',
+        def: 'Natureza das competências ou subcomponentes mobilizados na avaliação.',
+        alternatives: ['Técnica', 'Comportamental', 'Técnica e Comportamental']
+      },
+      {
+        id: 'D5', code: 'F1', letter: 'F', name: 'Temporalidade', category: 'pedagogico',
+        def: 'Momento ou frequência em que a avaliação ocorre ao longo do projeto.',
+        alternatives: ['No Início do Projeto', 'Contínua', 'Em Momentos Específicos', 'No Final do Projeto']
+      },
+      {
+        id: 'D6', code: 'G1', letter: 'G', name: 'Agente Avaliador', category: 'pedagogico',
+        def: 'Quem realiza o julgamento avaliativo.',
+        alternatives: ['Docente ou Supervisor', 'Próprio Estudante', 'Pares', 'Especialistas', 'Combinação de Agentes']
+      },
+      {
+        id: 'D7', code: 'H1', letter: 'H', name: 'Evidência', category: 'metodos',
+        def: 'Fontes que sustentam os julgamentos sobre desempenho e aprendizagem.',
+        alternatives: ['Rastros Digitais de Produção e Interação', 'Avaliação por Pares', 'Autoavaliação', 'Observação Docente', 'Artefatos, Documentos e Relatórios', 'Seminários e Apresentações']
+      },
+      {
+        id: 'D8', code: 'I1', letter: 'I', name: 'Instrumento de Coleta', category: 'metodos',
+        def: 'Recursos utilizados para registrar, organizar ou operacionalizar a coleta.',
+        alternatives: ['Rubricas', 'Questionários', 'Testes e Exames', 'Portfólios', 'Relatórios', 'Reuniões e Entrevistas', 'Sistemas Computacionais']
+      },
+      {
+        id: 'D9', code: 'J1', letter: 'J', name: 'Abordagem de Análise', category: 'metodos',
+        def: 'Forma predominante de tratamento e interpretação das evidências.',
+        alternatives: ['Quantitativa', 'Qualitativa', 'Quantitativa e Qualitativa']
+      },
+      {
+        id: 'D10', code: 'K1', letter: 'K', name: 'Agente Analista', category: 'metodos',
+        def: 'Responsável por processar e interpretar os dados avaliativos.',
+        alternatives: ['Humano', 'Sistema Computacional', 'Híbrida (Análise Computacional Validada por Humano)']
+      },
+      {
+        id: 'D11', code: 'L1', letter: 'L', name: 'Uso de Tecnologia', category: 'suporte',
+        def: 'Funções desempenhadas por recursos computacionais no processo avaliativo.',
+        alternatives: ['Coleta e Organização de Dados', 'Rastreio e Extração de Contribuição', 'Análise Automatizada de Qualidade de Artefato', 'Visualização e Apoio à Tomada de Decisão']
+      },
+      {
+        id: 'D12', code: 'M1', letter: 'M', name: 'Resposta Pedagógica', category: 'suporte',
+        def: 'Ações e consequências educacionais desencadeadas pelos resultados da avaliação.',
+        alternatives: ['Identificação de Dificuldades de Aprendizagem', 'Feedback Formativo', 'Intervenção Durante o Projeto', 'Atribuição de Nota ou Conceito', 'Reflexão Sobre o Processo']
+      }
+    ];
+
+    const CSV_HEADERS = [
+      'Carimbo de data/hora', 'Consentimento TCLE', 'A1. Idade', 'A2. Sexo',
+      'A4. Categoria administrativa da IES', 'A6. Tempo de atuação docente',
+      'A7. Maior titulação', 'A8. Área de formação',
+      'A9. Ministra Engenharia de Software', 'A10. Uso de projetos em grupo',
+      ...DIMENSIONS.flatMap(d => [
+        `${d.id} (${d.name}) - Relevância (1-4)`,
+        `${d.id} (${d.name}) - Clareza (1-4)`,
+        `${d.id} (${d.name}) - Agrupamento (1-4)`,
+        `${d.id} (${d.name}) - Alternativa ausente`
+      ]),
+      'N1.1. Compreensível para o público-alvo',
+      'N1.2. Dimensão ou elemento faltante'
+    ];
+
+    const GAS_TEMPLATE = `const SHEET_ID = '1o0kqC00gIerU05FMCsLbPnCgFp2CsMdDly8ugYC2i8Q';
+const ACCESS_TOKEN = 'ufpb-design-space-2026';
+
+function doPost(e) {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sheet = ss.getSheetByName('Respostas');
+  const data = JSON.parse(e.postData.contents);
+  const row = [
+    data.timestamp || new Date().toISOString(),
+    data.tcle || '',
+    data.a1 || '', data.a2 || '', data.a4 || '',
+    data.a6 || '', data.a7 || '', data.a8 || '',
+    data.a9 || '', data.a10 || ''
+  ];
+  ['D1','D2','D3','D4','D5','D6','D7','D8','D9','D10','D11','D12'].forEach(id => {
+    const dim = (data.dims && data.dims[id]) || {};
+    row.push(dim.rel || '', dim.cla || '', dim.agr || '', dim.sug || '');
+  });
+  row.push(data.n1_1 || '', data.n1_2 || '');
+  sheet.appendRow(row);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  if (!e.parameter.token || e.parameter.token !== ACCESS_TOKEN) {
+    return ContentService.createTextOutput(JSON.stringify({ error: 'Unauthorized' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sheet = ss.getSheetByName('Respostas');
+  const values = sheet.getDataRange().getValues();
+  return ContentService.createTextOutput(JSON.stringify({ rows: values.slice(1) }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // ==================== STATE ====================
+    const STORAGE_KEY_SUBMISSIONS = 'ds_prof_submissions_v1';
+    const STORAGE_KEY_PASS = 'ds_prof_dash_pass_v1';
+    const STORAGE_KEY_GAS = 'ds_prof_gas_cfg_v1';
+
+    let currentStep = 0; // 0: TCLE, 1: Bloco A + Overview, 2..13: D1..D12, 14: Bloco N, 15: Success/Declined
+    let formState = createEmptyFormState();
+    let submissions = loadStorage(STORAGE_KEY_SUBMISSIONS, []);
+    let dashUnlocked = false;
+    let charts = {};
+
+    function createEmptyFormState() {
+      const dims = {};
+      DIMENSIONS.forEach(d => { dims[d.id] = { rel: '', cla: '', agr: '', sug: '' }; });
+      return {
+        tcle: '',
+        a1: '', a2: '', a4: '', a4Outro: '', a6: '', a7: '', a8: '', a9: '', a10: '',
+        dims,
+        n1_1: '', n1_2: ''
+      };
+    }
+
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function saveStorage(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-900 text-white',
+        success: 'bg-emerald-700 text-white',
+        error: 'bg-red-700 text-white',
+        warn: 'bg-amber-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    // ==================== DASHBOARD AUTH & RENDER ====================
+    document.getElementById('dash-login-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('dash-password-input');
+      const savedPass = loadStorage(STORAGE_KEY_PASS, 'ufpb2026');
+      if (input.value === savedPass) {
+        dashUnlocked = true;
+        input.value = '';
+        document.getElementById('dash-login-error').classList.add('hidden');
+        document.getElementById('dash-auth-gate').classList.add('hidden');
+        document.getElementById('dash-content').classList.remove('hidden');
+        document.getElementById('dash-lock-icon').innerHTML = '<i data-lucide="unlock" class="w-3.5 h-3.5 text-emerald-600"></i>';
+        renderDashboard();
+        lucide.createIcons();
+      } else {
+        document.getElementById('dash-login-error').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btn-lock-dash').addEventListener('click', () => {
+      dashUnlocked = false;
+      document.getElementById('dash-auth-gate').classList.remove('hidden');
+      document.getElementById('dash-content').classList.add('hidden');
+      document.getElementById('dash-lock-icon').innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>';
+      lucide.createIcons();
+    });
+
+    ['filter-ies', 'filter-titulacao', 'filter-es', 'likert-metric-select', 'profile-compare-select'].forEach(id => {
+      document.getElementById(id).addEventListener('change', renderDashboard);
+    });
+    document.getElementById('btn-clear-filters').addEventListener('click', () => {
+      document.getElementById('filter-ies').value = '';
+      document.getElementById('filter-titulacao').value = '';
+      document.getElementById('filter-es').value = '';
+      renderDashboard();
+    });
+
+    function getFilteredSubmissions() {
+      const ies = document.getElementById('filter-ies').value;
+      const tit = document.getElementById('filter-titulacao').value;
+      const es = document.getElementById('filter-es').value;
+      return submissions.filter(s => {
+        if (ies && s.a4 !== ies) return false;
+        if (tit && s.a7 !== tit) return false;
+        if (es && s.a9 !== es) return false;
+        return true;
+      });
+    }
+
+    function cleanNums(arr) {
+      return arr.map(Number).filter(n => !isNaN(n) && n > 0);
+    }
+
+    function avg(arr) {
+      const nums = cleanNums(arr);
+      if (!nums.length) return null;
+      return nums.reduce((a, b) => a + b, 0) / nums.length;
+    }
+
+    function stdDev(arr) {
+      const nums = cleanNums(arr);
+      if (!nums.length) return null;
+      if (nums.length === 1) return 0;
+      const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+      const variance = nums.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (nums.length - 1);
+      return Math.sqrt(variance);
+    }
+
+    function quantile(sorted, q) {
+      const pos = (sorted.length - 1) * q;
+      const base = Math.floor(pos);
+      const rest = pos - base;
+      if (sorted[base + 1] !== undefined) return sorted[base] + rest * (sorted[base + 1] - sorted[base]);
+      return sorted[base];
+    }
+
+    function boxStats(arr) {
+      const nums = cleanNums(arr).sort((a, b) => a - b);
+      if (!nums.length) return null;
+      const min = nums[0];
+      const max = nums[nums.length - 1];
+      const q1 = quantile(nums, 0.25);
+      const median = quantile(nums, 0.5);
+      const q3 = quantile(nums, 0.75);
+      const mean = nums.reduce((a, b) => a + b, 0) / nums.length;
+      const sd = nums.length > 1 ? Math.sqrt(nums.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (nums.length - 1)) : 0;
+      return { min, q1, median, q3, max, mean, sd, n: nums.length };
+    }
+
+    function renderDashboard() {
+      const data = getFilteredSubmissions();
+      const gasCfg = loadStorage(STORAGE_KEY_GAS, {});
+      const syncBtn = document.getElementById('btn-sync-sheets');
+      const syncBadge = document.getElementById('sync-status-badge');
+      if (gasCfg.url) {
+        syncBtn.classList.remove('hidden');
+        syncBadge.textContent = 'Planilha Conectada';
+        syncBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      } else {
+        syncBtn.classList.add('hidden');
+        syncBadge.textContent = 'Armazenamento Local';
+        syncBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+      }
+
+      document.getElementById('kpi-total').textContent = data.length;
+      const allRel = [], allCla = [], allAgr = [];
+      data.forEach(s => {
+        DIMENSIONS.forEach(d => {
+          const dm = s.dims && s.dims[d.id];
+          if (dm) {
+            if (dm.rel) allRel.push(dm.rel);
+            if (dm.cla) allCla.push(dm.cla);
+            if (dm.agr) allAgr.push(dm.agr);
+          }
+        });
+      });
+      const mRel = avg(allRel), sdRel = stdDev(allRel);
+      const mCla = avg(allCla), sdCla = stdDev(allCla);
+      const mAgr = avg(allAgr), sdAgr = stdDev(allAgr);
+      document.getElementById('kpi-relevancia').textContent = mRel !== null ? mRel.toFixed(2) : '—';
+      document.getElementById('kpi-relevancia-dp').textContent = sdRel !== null ? `DP: ${sdRel.toFixed(2)} • Escala 1 a 4` : 'DP: — • Escala 1 a 4';
+      document.getElementById('kpi-clareza').textContent = mCla !== null ? mCla.toFixed(2) : '—';
+      document.getElementById('kpi-clareza-dp').textContent = sdCla !== null ? `DP: ${sdCla.toFixed(2)} • Escala 1 a 4` : 'DP: — • Escala 1 a 4';
+      document.getElementById('kpi-agrupamento').textContent = mAgr !== null ? mAgr.toFixed(2) : '—';
+      document.getElementById('kpi-agrupamento-dp').textContent = sdAgr !== null ? `DP: ${sdAgr.toFixed(2)} • Escala 1 a 4` : 'DP: — • Escala 1 a 4';
+
+      renderCharts(data);
+      renderQualitative(data);
+      renderTable(data);
+    }
+
+    function renderCharts(data) {
+      Object.values(charts).forEach(c => c && c.destroy());
+
+      const labels = DIMENSIONS.map(d => d.id);
+      const relStats = DIMENSIONS.map(d => boxStats(data.map(s => s.dims?.[d.id]?.rel)));
+      const claStats = DIMENSIONS.map(d => boxStats(data.map(s => s.dims?.[d.id]?.cla)));
+      const agrStats = DIMENSIONS.map(d => boxStats(data.map(s => s.dims?.[d.id]?.agr)));
+
+      const toRange = st => st ? [st.q1, st.q3] : [0, 0];
+      const boxplotPlugin = {
+        id: 'customBoxplotWhiskers',
+        afterDatasetsDraw(chart) {
+          const { ctx, scales: { y } } = chart;
+          chart.data.datasets.forEach((ds, dsIdx) => {
+            const meta = chart.getDatasetMeta(dsIdx);
+            if (meta.hidden) return;
+            const statsArr = ds.boxStats || [];
+            meta.data.forEach((bar, i) => {
+              const st = statsArr[i];
+              if (!st) return;
+              const x = bar.x;
+              const halfW = Math.max(3, (bar.width || 10) * 0.45);
+              const yMin = y.getPixelForValue(st.min);
+              const yQ1 = y.getPixelForValue(st.q1);
+              const yMed = y.getPixelForValue(st.median);
+              const yQ3 = y.getPixelForValue(st.q3);
+              const yMax = y.getPixelForValue(st.max);
+              const yMean = y.getPixelForValue(st.mean);
+
+              ctx.save();
+              ctx.strokeStyle = ds.borderColor;
+              ctx.lineWidth = 1.6;
+              // Lower whisker
+              ctx.beginPath();
+              ctx.moveTo(x, yQ1); ctx.lineTo(x, yMin);
+              ctx.moveTo(x - halfW * 0.6, yMin); ctx.lineTo(x + halfW * 0.6, yMin);
+              ctx.stroke();
+              // Upper whisker
+              ctx.beginPath();
+              ctx.moveTo(x, yQ3); ctx.lineTo(x, yMax);
+              ctx.moveTo(x - halfW * 0.6, yMax); ctx.lineTo(x + halfW * 0.6, yMax);
+              ctx.stroke();
+              // Median line
+              ctx.lineWidth = 2.4;
+              ctx.beginPath();
+              ctx.moveTo(x - halfW, yMed); ctx.lineTo(x + halfW, yMed);
+              ctx.stroke();
+              // Mean dot
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(x, yMean, 2.8, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            });
+          });
+        }
+      };
+
+      charts.dims = new Chart(document.getElementById('chart-dimensions'), {
+        type: 'bar',
+        plugins: [boxplotPlugin],
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Relevância',
+              data: relStats.map(toRange),
+              boxStats: relStats,
+              backgroundColor: 'rgba(13, 120, 178, 0.25)',
+              borderColor: '#0d78b2',
+              borderWidth: 1.8,
+              borderSkipped: false
+            },
+            {
+              label: 'Clareza',
+              data: claStats.map(toRange),
+              boxStats: claStats,
+              backgroundColor: 'rgba(11, 181, 91, 0.25)',
+              borderColor: '#078a46',
+              borderWidth: 1.8,
+              borderSkipped: false
+            },
+            {
+              label: 'Agrupamento',
+              data: agrStats.map(toRange),
+              boxStats: agrStats,
+              backgroundColor: 'rgba(255, 180, 63, 0.30)',
+              borderColor: '#c97d0c',
+              borderWidth: 1.8,
+              borderSkipped: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 0.5, max: 4.3, ticks: { stepSize: 0.5 } } },
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: {
+              callbacks: {
+                label(ctx) {
+                  const st = ctx.dataset.boxStats?.[ctx.dataIndex];
+                  if (!st) return `${ctx.dataset.label}: sem dados`;
+                  return `${ctx.dataset.label}: Média ${st.mean.toFixed(2)} (DP ${st.sd.toFixed(2)}) | Mediana ${st.median.toFixed(2)} | Q1–Q3 [${st.q1.toFixed(2)}–${st.q3.toFixed(2)}] | Mín–Máx [${st.min}–${st.max}]`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      const compCounts = ['Sim', 'Em partes', 'Não'].map(k => data.filter(s => s.n1_1 === k).length);
+      charts.comp = new Chart(document.getElementById('chart-comprehension'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Sim', 'Em partes', 'Não'],
+          datasets: [{ data: compCounts, backgroundColor: ['#0bb55b', '#ffb43f', '#ef4444'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      const iesKeys = ['Pública federal', 'Pública estadual', 'Pública municipal', 'Privada'];
+      charts.ies = new Chart(document.getElementById('chart-ies'), {
+        type: 'bar',
+        data: {
+          labels: iesKeys,
+          datasets: [{ label: 'Docentes', data: iesKeys.map(k => data.filter(s => s.a4 === k).length), backgroundColor: '#6d32ab', borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+
+      const tempoKeys = ['Até 5 anos', 'De 6 a 10 anos', 'De 11 a 15 anos', 'Mais de 16 anos'];
+      charts.tempo = new Chart(document.getElementById('chart-tempo'), {
+        type: 'bar',
+        data: {
+          labels: tempoKeys,
+          datasets: [{ label: 'Docentes', data: tempoKeys.map(k => data.filter(s => s.a6 === k).length), backgroundColor: '#0d78b2', borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+      });
+
+      // 1) Matriz Relevância x Clareza
+      const matrixPoints = DIMENSIONS.map(d => {
+        const x = avg(data.map(s => s.dims?.[d.id]?.rel));
+        const y = avg(data.map(s => s.dims?.[d.id]?.cla));
+        return (x !== null && y !== null) ? { x, y, id: d.id, name: d.name } : null;
+      }).filter(Boolean);
+
+      const quadrantPlugin = {
+        id: 'quadrantOverlay',
+        afterDatasetsDraw(chart) {
+          const { ctx, chartArea, scales: { x, y } } = chart;
+          const xCut = x.getPixelForValue(3.0);
+          const yCut = y.getPixelForValue(3.0);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(100, 116, 139, 0.45)';
+          ctx.setLineDash([5, 5]);
+          ctx.lineWidth = 1.2;
+          if (xCut >= chartArea.left && xCut <= chartArea.right) {
+            ctx.beginPath(); ctx.moveTo(xCut, chartArea.top); ctx.lineTo(xCut, chartArea.bottom); ctx.stroke();
+          }
+          if (yCut >= chartArea.top && yCut <= chartArea.bottom) {
+            ctx.beginPath(); ctx.moveTo(chartArea.left, yCut); ctx.lineTo(chartArea.right, yCut); ctx.stroke();
+          }
+          ctx.setLineDash([]);
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.8)';
+          ctx.fillText('Validado (Alta Rel. / Alta Clar.)', chartArea.right - 155, chartArea.top + 14);
+          ctx.fillText('Revisar Definição (Alta Rel. / Baixa Clar.)', chartArea.right - 205, chartArea.bottom - 8);
+          // Point labels
+          const meta = chart.getDatasetMeta(0);
+          ctx.font = '700 10px Inter, sans-serif';
+          ctx.fillStyle = '#0f172a';
+          meta.data.forEach((pt, idx) => {
+            const item = matrixPoints[idx];
+            if (item) ctx.fillText(item.id, pt.x + 6, pt.y - 4);
+          });
+          ctx.restore();
+        }
+      };
+
+      charts.matrix = new Chart(document.getElementById('chart-matrix'), {
+        type: 'scatter',
+        plugins: [quadrantPlugin],
+        data: {
+          datasets: [{
+            label: 'Dimensões',
+            data: matrixPoints,
+            backgroundColor: '#0d78b2',
+            pointRadius: 6,
+            pointHoverRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { min: 1, max: 4.2, title: { display: true, text: 'Relevância Média' } },
+            y: { min: 1, max: 4.2, title: { display: true, text: 'Clareza Média' } }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label(ctx) {
+                  const p = ctx.raw;
+                  return `${p.id} (${p.name}): Relevância ${p.x.toFixed(2)} | Clareza ${p.y.toFixed(2)}`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // 2) Radar por Categoria
+      const catKeys = ['escopo', 'pedagogico', 'metodos', 'suporte'];
+      const catShort = ['Escopo e Propósito', 'Delineamento Ped.', 'Métodos e Recursos', 'Suporte Tec.'];
+      const catMetric = (catKey, field) => {
+        const vals = [];
+        const dims = DIMENSIONS.filter(d => d.category === catKey);
+        data.forEach(s => dims.forEach(d => { const v = s.dims?.[d.id]?.[field]; if (v) vals.push(v); }));
+        return avg(vals) || 0;
+      };
+      charts.radarCat = new Chart(document.getElementById('chart-radar-cat'), {
+        type: 'radar',
+        data: {
+          labels: catShort,
+          datasets: [
+            { label: 'Relevância', data: catKeys.map(k => catMetric(k, 'rel')), borderColor: '#0d78b2', backgroundColor: 'rgba(13, 120, 178, 0.15)', borderWidth: 2 },
+            { label: 'Clareza', data: catKeys.map(k => catMetric(k, 'cla')), borderColor: '#078a46', backgroundColor: 'rgba(11, 181, 91, 0.15)', borderWidth: 2 },
+            { label: 'Agrupamento', data: catKeys.map(k => catMetric(k, 'agr')), borderColor: '#c97d0c', backgroundColor: 'rgba(255, 180, 63, 0.18)', borderWidth: 2 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { r: { min: 0, max: 4, ticks: { stepSize: 1 } } },
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+
+      // 3) Barras Empilhadas 100% Likert
+      const likertField = document.getElementById('likert-metric-select')?.value || 'rel';
+      const scorePct = (dimId, score) => {
+        const vals = cleanNums(data.map(s => s.dims?.[dimId]?.[likertField]));
+        if (!vals.length) return 0;
+        return Number(((vals.filter(v => v === score).length / vals.length) * 100).toFixed(1));
+      };
+      charts.likert = new Chart(document.getElementById('chart-likert-stacked'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Nota 1', data: DIMENSIONS.map(d => scorePct(d.id, 1)), backgroundColor: '#ef4444' },
+            { label: 'Nota 2', data: DIMENSIONS.map(d => scorePct(d.id, 2)), backgroundColor: '#f59e0b' },
+            { label: 'Nota 3', data: DIMENSIONS.map(d => scorePct(d.id, 3)), backgroundColor: '#38bdf8' },
+            { label: 'Nota 4', data: DIMENSIONS.map(d => scorePct(d.id, 4)), backgroundColor: '#10b981' }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true },
+            y: { stacked: true, min: 0, max: 100, ticks: { callback: v => v + '%' } }
+          },
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw}%` } }
+          }
+        }
+      });
+
+      // 4) Ranking de Divergência (Desvio Padrão)
+      const sdRanking = DIMENSIONS.map(d => {
+        const sdRel = stdDev(data.map(s => s.dims?.[d.id]?.rel)) ?? 0;
+        const sdCla = stdDev(data.map(s => s.dims?.[d.id]?.cla)) ?? 0;
+        const sdAgr = stdDev(data.map(s => s.dims?.[d.id]?.agr)) ?? 0;
+        const sdAvg = (sdRel + sdCla + sdAgr) / 3;
+        return { id: d.id, name: d.name, sdAvg, sdRel, sdCla, sdAgr };
+      }).sort((a, b) => b.sdAvg - a.sdAvg);
+
+      charts.sdRank = new Chart(document.getElementById('chart-sd-ranking'), {
+        type: 'bar',
+        data: {
+          labels: sdRanking.map(r => `${r.id} (${r.name})`),
+          datasets: [{
+            label: 'DP Médio',
+            data: sdRanking.map(r => Number(r.sdAvg.toFixed(2))),
+            backgroundColor: '#e05a2b',
+            borderRadius: 5
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { beginAtZero: true, suggestedMax: 1.5 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label(ctx) {
+                  const r = sdRanking[ctx.dataIndex];
+                  return `DP Médio: ${r.sdAvg.toFixed(2)} (Rel: ${r.sdRel.toFixed(2)}, Clar: ${r.sdCla.toFixed(2)}, Agr: ${r.sdAgr.toFixed(2)})`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      // 5) Comparativo por Perfil Docente (A9 / A10)
+      const profField = document.getElementById('profile-compare-select')?.value || 'a9';
+      const profGroups = profField === 'a9' ? ['Sim', 'Não'] : ['Sim, frequentemente', 'Sim, algumas vezes', 'Não'];
+      const profMean = (groupVal, dimField) => {
+        const sub = data.filter(s => s[profField] === groupVal);
+        const vals = [];
+        sub.forEach(s => DIMENSIONS.forEach(d => { const v = s.dims?.[d.id]?.[dimField]; if (v) vals.push(v); }));
+        return avg(vals) || 0;
+      };
+      charts.profComp = new Chart(document.getElementById('chart-profile-compare'), {
+        type: 'bar',
+        data: {
+          labels: profGroups,
+          datasets: [
+            { label: 'Relevância', data: profGroups.map(g => profMean(g, 'rel')), backgroundColor: '#0d78b2', borderRadius: 5 },
+            { label: 'Clareza', data: profGroups.map(g => profMean(g, 'cla')), backgroundColor: '#0bb55b', borderRadius: 5 },
+            { label: 'Agrupamento', data: profGroups.map(g => profMean(g, 'agr')), backgroundColor: '#ffb43f', borderRadius: 5 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 0, max: 4, ticks: { stepSize: 1 } } },
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    function renderQualitative(data) {
+      const container = document.getElementById('qualitative-list');
+      const items = [];
+      data.forEach((s, idx) => {
+        DIMENSIONS.forEach(d => {
+          const sug = s.dims?.[d.id]?.sug?.trim();
+          if (sug) items.push({ tag: `${d.id} • ${d.name}`, text: sug, date: s.timestamp });
+        });
+        if (s.n1_2?.trim()) items.push({ tag: 'N1.2 • Avaliação Geral', text: s.n1_2.trim(), date: s.timestamp });
+      });
+      if (!items.length) {
+        container.innerHTML = '<p class="text-xs text-slate-400 italic">Nenhuma sugestão textual registrada nos filtros atuais.</p>';
+        return;
+      }
+      container.innerHTML = items.map(it => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[11px] font-bold text-brand-700">${escapeHtml(it.tag)}</span>
+            <span class="text-[11px] text-slate-400">${formatDate(it.date)}</span>
+          </div>
+          <p class="text-xs text-slate-700">${escapeHtml(it.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById('responses-table-body');
+      if (!data.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">Nenhuma resposta encontrada.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = data.map(s => {
+        const scores = DIMENSIONS.flatMap(d => [s.dims?.[d.id]?.rel, s.dims?.[d.id]?.cla, s.dims?.[d.id]?.agr]);
+        const m = avg(scores);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 pr-3 text-slate-600 whitespace-nowrap">${formatDate(s.timestamp)}</td>
+            <td class="py-2 pr-3 text-slate-800">${escapeHtml(s.a4 || '—')}</td>
+            <td class="py-2 pr-3 text-slate-600">${escapeHtml(s.a7 || '—')}</td>
+            <td class="py-2 pr-3 font-bold text-brand-700">${m ? m.toFixed(2) : '—'}</td>
+            <td class="py-2 font-semibold">${escapeHtml(s.n1_1 || '—')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== CSV EXPORT / IMPORT & DEMO ====================
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const data = getFilteredSubmissions();
+      if (!data.length) { showToast('Não há respostas para exportar.', 'warn'); return; }
+      const rows = [CSV_HEADERS];
+      data.forEach(s => {
+        const row = [
+          s.timestamp, s.tcle, s.a1, s.a2, s.a4, s.a6, s.a7, s.a8, s.a9, s.a10,
+          ...DIMENSIONS.flatMap(d => [
+            s.dims?.[d.id]?.rel || '',
+            s.dims?.[d.id]?.cla || '',
+            s.dims?.[d.id]?.agr || '',
+            s.dims?.[d.id]?.sug || ''
+          ]),
+          s.n1_1, s.n1_2
+        ];
+        rows.push(row);
+      });
+      const csv = rows.map(r => r.map(c => `"${String(c ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `design_space_respostas_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      showToast('CSV exportado com as 60 colunas da planilha!', 'success');
+    });
+
+    document.getElementById('input-import-csv').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = parseCSV(ev.target.result);
+          if (parsed.length < 2) { showToast('CSV vazio ou sem linhas de dados.', 'warn'); return; }
+          const imported = parsed.slice(1).filter(r => r.length >= 10 && r[0]).map(rowToSubmission);
+          submissions = [...imported, ...submissions];
+          saveStorage(STORAGE_KEY_SUBMISSIONS, submissions);
+          renderDashboard();
+          showToast(`${imported.length} resposta(s) importada(s)!`, 'success');
+        } catch (_) {
+          showToast('Erro ao ler o arquivo CSV.', 'error');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+      e.target.value = '';
+    });
+
+    function rowToSubmission(r) {
+      const dims = {};
+      DIMENSIONS.forEach((d, idx) => {
+        const base = 10 + idx * 4;
+        dims[d.id] = { rel: r[base] || '', cla: r[base + 1] || '', agr: r[base + 2] || '', sug: r[base + 3] || '' };
+      });
+      return {
+        timestamp: r[0] || '', tcle: r[1] || '',
+        a1: r[2] || '', a2: r[3] || '', a4: r[4] || '', a6: r[5] || '',
+        a7: r[6] || '', a8: r[7] || '', a9: r[8] || '', a10: r[9] || '',
+        dims, n1_1: r[58] || '', n1_2: r[59] || ''
+      };
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cell += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ',') { row.push(cell); cell = ''; }
+          else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+            if (ch === '\r') i++;
+            row.push(cell); rows.push(row); row = []; cell = '';
+          } else cell += ch;
+        }
+      }
+      if (cell || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+
+    document.getElementById('btn-demo-data').addEventListener('click', () => {
+      const iesList = ['Pública federal', 'Pública estadual', 'Privada', 'Pública federal'];
+      const titList = ['Doutorado', 'Mestrado', 'Pós-doutorado', 'Doutorado'];
+      const tempoList = ['De 6 a 10 anos', 'De 11 a 15 anos', 'Mais de 16 anos', 'Até 5 anos'];
+      const compList = ['Sim', 'Sim', 'Em partes', 'Sim'];
+      const demos = iesList.map((ies, i) => {
+        const dims = {};
+        DIMENSIONS.forEach((d, di) => {
+          dims[d.id] = {
+            rel: [4, 4, 3, 4][(i + di) % 4],
+            cla: [4, 3, 4, 3][(i + di) % 4],
+            agr: [4, 3, 3, 4][(i + di) % 4],
+            sug: (i === 0 && di === 6) ? 'Incluir logs de revisão de código (Pull Requests) como evidência explícita.' : ''
+          };
+        });
+        return {
+          timestamp: new Date(Date.now() - i * 86400000).toISOString(),
+          tcle: 'ACEITO',
+          a1: 'Entre 31 e 40 anos', a2: i % 2 === 0 ? 'Masculino' : 'Feminino',
+          a4: ies, a6: tempoList[i], a7: titList[i], a8: 'Engenharia de Software',
+          a9: 'Sim', a10: 'Sim, frequentemente',
+          dims,
+          n1_1: compList[i],
+          n1_2: i === 1 ? 'Excelente organização taxonômica; útil para planejamento de disciplinas.' : ''
+        };
+      });
+      submissions = [...demos, ...submissions];
+      saveStorage(STORAGE_KEY_SUBMISSIONS, submissions);
+      renderDashboard();
+      showToast('4 respostas de simulação adicionadas ao painel!', 'info');
+    });
+
+    document.getElementById('btn-clear-all-data').addEventListener('click', () => {
+      submissions = [];
+      saveStorage(STORAGE_KEY_SUBMISSIONS, submissions);
+      renderDashboard();
+      showToast('Registros locais removidos.', 'info');
+    });
+
+    // ==================== MODALS (SHEETS & PASSWORD) ====================
+    document.getElementById('gas-code-block').textContent = GAS_TEMPLATE;
+
+    document.getElementById('btn-open-sheets-modal').addEventListener('click', () => {
+      const cfg = loadStorage(STORAGE_KEY_GAS, {});
+      document.getElementById('gas-url-input').value = cfg.url || '';
+      document.getElementById('gas-token-input').value = cfg.token || 'ufpb-design-space-2026';
+      document.getElementById('modal-sheets').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-sheets-modal').addEventListener('click', () => {
+      document.getElementById('modal-sheets').classList.add('hidden');
+    });
+    document.getElementById('btn-save-gas-config').addEventListener('click', () => {
+      const url = document.getElementById('gas-url-input').value.trim();
+      const token = document.getElementById('gas-token-input').value.trim();
+      saveStorage(STORAGE_KEY_GAS, { url, token });
+      document.getElementById('modal-sheets').classList.add('hidden');
+      renderDashboard();
+      showToast('Configuração do Google Apps Script salva!', 'success');
+    });
+    document.getElementById('btn-copy-gas-code').addEventListener('click', () => {
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(GAS_TEMPLATE).then(() => showToast('Código copiado!', 'success')).catch(fallbackCopy);
+      } else fallbackCopy();
+      function fallbackCopy() {
+        const ta = document.createElement('textarea');
+        ta.value = GAS_TEMPLATE;
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+        showToast('Código copiado!', 'success');
+      }
+    });
+
+    document.getElementById('btn-sync-sheets').addEventListener('click', async () => {
+      const cfg = loadStorage(STORAGE_KEY_GAS, {});
+      if (!cfg.url) return;
+      try {
+        const res = await fetch(`${cfg.url}?token=${encodeURIComponent(cfg.token || '')}`);
+        const json = await res.json();
+        if (json.error) { showToast('Token inválido no Apps Script.', 'error'); return; }
+        if (Array.isArray(json.rows)) {
+          submissions = json.rows.map(rowToSubmission).reverse();
+          saveStorage(STORAGE_KEY_SUBMISSIONS, submissions);
+          renderDashboard();
+          showToast(`Sincronizado! ${submissions.length} resposta(s) da planilha.`, 'success');
+        }
+      } catch (_) {
+        showToast('Não foi possível sincronizar com o Apps Script.', 'error');
+      }
+    });
+
+    document.getElementById('btn-change-pass').addEventListener('click', () => {
+      document.getElementById('modal-password').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-pass-modal').addEventListener('click', () => {
+      document.getElementById('modal-password').classList.add('hidden');
+    });
+    document.getElementById('btn-save-new-pass').addEventListener('click', () => {
+      const np = document.getElementById('new-pass-input').value.trim();
+      if (np.length < 4) { showToast('Use pelo menos 4 caracteres.', 'warn'); return; }
+      saveStorage(STORAGE_KEY_PASS, np);
+      document.getElementById('new-pass-input').value = '';
+      document.getElementById('modal-password').classList.add('hidden');
+      showToast('Senha do dashboard atualizada!', 'success');
+    });
+
+    // ==================== HELPERS ====================
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return isNaN(d.getTime()) ? String(iso).slice(0, 10) : d.toLocaleDateString('pt-BR');
+    }
+
+    // Init
+    lucide.createIcons();
+  </script>
+</body>
+</html>

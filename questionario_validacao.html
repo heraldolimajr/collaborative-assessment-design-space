@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design Space | Questionário de Validação (Professores)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#eef7fc', 100: '#d8eef9', 600: '#0d78b2', 700: '#0a5e8c', 900: '#073c59' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+    .likert-btn.selected {
+      background-color: #0d78b2;
+      color: #ffffff;
+      border-color: #0d78b2;
+      box-shadow: 0 4px 12px rgba(13, 120, 178, 0.28);
+    }
+    .cat-escopo { --cat: #e05a2b; --cat-bg: #fff4ef; --cat-border: #ffd2c2; }
+    .cat-pedagogico { --cat: #078a46; --cat-bg: #eefbf3; --cat-border: #b8eccb; }
+    .cat-metodos { --cat: #c97d0c; --cat-bg: #fff9eb; --cat-border: #fde2a7; }
+    .cat-suporte { --cat: #6d32ab; --cat-bg: #f6f0fc; --cat-border: #dec9f5; }
+    .cat-badge { background-color: var(--cat-bg); color: var(--cat); border: 1px solid var(--cat-border); }
+    .cat-bar { background-color: var(--cat); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Design Space — Validação Docente</h1>
+          <p class="text-xs text-slate-500 hidden sm:block truncate">PPGI / UFPB • Avaliação da Aprendizagem Colaborativa em ES</p>
+        </div>
+      </div>
+
+      <span class="text-xs font-semibold px-3 py-1.5 rounded-full bg-brand-50 text-brand-700 border border-brand-100 shrink-0">Questionário Anônimo</span>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== FORM VIEW ==================== -->
+    <section id="view-form" class="space-y-6">
+
+      <!-- Progress Header -->
+      <div id="form-progress-card" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span id="step-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-50 text-brand-700">Etapa 1 de 15</span>
+            <span id="step-title-label" class="text-sm font-semibold text-slate-700">Termo de Consentimento (TCLE)</span>
+          </div>
+          <span id="step-percent" class="text-xs font-semibold text-slate-500">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progress-bar-fill" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 6%"></div>
+        </div>
+        <!-- Quick section pills (visible after TCLE accepted) -->
+        <div id="step-pills" class="hidden mt-3 pt-3 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Step Container -->
+      <div id="form-step-container" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Navigation Footer -->
+      <div id="form-nav-footer" class="flex items-center justify-between gap-3">
+        <button id="btn-prev" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm hover:bg-slate-50 transition flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Anterior</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-next" type="button" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-semibold text-sm hover:bg-brand-700 transition flex items-center gap-2 shadow-sm">
+            <span>Próximo</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-submit" type="button" class="hidden px-6 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition flex items-center gap-2 shadow-sm">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Enviar Respostas</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Design Space Reference Modal (Mobile-friendly) -->
+  <div id="modal-design-space" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="ds-modal-title">
+    <div class="bg-white w-full sm:max-w-4xl max-h-[92vh] sm:rounded-2xl rounded-t-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+      <div class="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between gap-3 bg-white shrink-0">
+        <div class="min-w-0">
+          <h3 id="ds-modal-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">Design Space Proposto</h3>
+          <p class="text-xs text-slate-500 truncate">4 categorias • 12 dimensões • alternativas de design</p>
+        </div>
+        <button id="btn-close-ds-modal" type="button" aria-label="Fechar modal" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="ds-modal-body" class="p-4 sm:p-6 overflow-y-auto overscroll-contain flex-1 bg-slate-50"></div>
+      <div class="px-4 sm:px-6 py-3 border-t border-slate-200 bg-white flex justify-end shrink-0">
+        <button id="btn-close-ds-modal-footer" type="button" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">
+          Fechar e voltar às perguntas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA DEFINITIONS (FROM DRIVE) ====================
+    const CATEGORIES = {
+      escopo: { name: 'Escopo e Propósito', css: 'cat-escopo', desc: 'Define a intenção, o foco e a unidade da avaliação.' },
+      pedagogico: { name: 'Delineamento Pedagógico', css: 'cat-pedagogico', desc: 'Caracteriza competências, temporalidade e responsáveis pelo julgamento avaliativo.' },
+      metodos: { name: 'Métodos e Recursos', css: 'cat-metodos', desc: 'Reúne evidências, instrumentos e procedimentos empregados na análise.' },
+      suporte: { name: 'Suporte Tecnológico e Consequência', css: 'cat-suporte', desc: 'Explicita o papel da tecnologia e as ações pedagógicas decorrentes da avaliação.' }
+    };
+
+    const DIMENSIONS = [
+      {
+        id: 'D1', code: 'B1', letter: 'B', name: 'Finalidade', category: 'escopo',
+        def: 'Função desempenhada pela avaliação no processo educativo.',
+        alternatives: ['Diagnóstica', 'Formativa', 'Somativa']
+      },
+      {
+        id: 'D2', code: 'C1', letter: 'C', name: 'Objeto', category: 'escopo',
+        def: 'Aspecto do projeto ou da aprendizagem que constitui o foco avaliativo.',
+        alternatives: ['Produto Desenvolvido', 'Processo de Trabalho', 'Pessoas e Suas Interações', 'Processo, Produto e Pessoas']
+      },
+      {
+        id: 'D3', code: 'D1', letter: 'D', name: 'Granularidade', category: 'escopo',
+        def: 'Unidade na qual o desempenho é analisado.',
+        alternatives: ['Individual', 'Grupo', 'Individual e Grupo']
+      },
+      {
+        id: 'D4', code: 'E1', letter: 'E', name: 'Competência Avaliada', category: 'pedagogico',
+        def: 'Natureza das competências ou subcomponentes mobilizados na avaliação.',
+        alternatives: ['Técnica', 'Comportamental', 'Técnica e Comportamental']
+      },
+      {
+        id: 'D5', code: 'F1', letter: 'F', name: 'Temporalidade', category: 'pedagogico',
+        def: 'Momento ou frequência em que a avaliação ocorre ao longo do projeto.',
+        alternatives: ['No Início do Projeto', 'Contínua', 'Em Momentos Específicos', 'No Final do Projeto']
+      },
+      {
+        id: 'D6', code: 'G1', letter: 'G', name: 'Agente Avaliador', category: 'pedagogico',
+        def: 'Quem realiza o julgamento avaliativo.',
+        alternatives: ['Docente ou Supervisor', 'Próprio Estudante', 'Pares', 'Especialistas', 'Combinação de Agentes']
+      },
+      {
+        id: 'D7', code: 'H1', letter: 'H', name: 'Evidência', category: 'metodos',
+        def: 'Fontes que sustentam os julgamentos sobre desempenho e aprendizagem.',
+        alternatives: ['Rastros Digitais de Produção e Interação', 'Avaliação por Pares', 'Autoavaliação', 'Observação Docente', 'Artefatos, Documentos e Relatórios', 'Seminários e Apresentações']
+      },
+      {
+        id: 'D8', code: 'I1', letter: 'I', name: 'Instrumento de Coleta', category: 'metodos',
+        def: 'Recursos utilizados para registrar, organizar ou operacionalizar a coleta.',
+        alternatives: ['Rubricas', 'Questionários', 'Testes e Exames', 'Portfólios', 'Relatórios', 'Reuniões e Entrevistas', 'Sistemas Computacionais']
+      },
+      {
+        id: 'D9', code: 'J1', letter: 'J', name: 'Abordagem de Análise', category: 'metodos',
+        def: 'Forma predominante de tratamento e interpretação das evidências.',
+        alternatives: ['Quantitativa', 'Qualitativa', 'Quantitativa e Qualitativa']
+      },
+      {
+        id: 'D10', code: 'K1', letter: 'K', name: 'Agente Analista', category: 'metodos',
+        def: 'Responsável por processar e interpretar os dados avaliativos.',
+        alternatives: ['Humano', 'Sistema Computacional', 'Híbrida (Análise Computacional Validada por Humano)']
+      },
+      {
+        id: 'D11', code: 'L1', letter: 'L', name: 'Uso de Tecnologia', category: 'suporte',
+        def: 'Funções desempenhadas por recursos computacionais no processo avaliativo.',
+        alternatives: ['Coleta e Organização de Dados', 'Rastreio e Extração de Contribuição', 'Análise Automatizada de Qualidade de Artefato', 'Visualização e Apoio à Tomada de Decisão']
+      },
+      {
+        id: 'D12', code: 'M1', letter: 'M', name: 'Resposta Pedagógica', category: 'suporte',
+        def: 'Ações e consequências educacionais desencadeadas pelos resultados da avaliação.',
+        alternatives: ['Identificação de Dificuldades de Aprendizagem', 'Feedback Formativo', 'Intervenção Durante o Projeto', 'Atribuição de Nota ou Conceito', 'Reflexão Sobre o Processo']
+      }
+    ];
+
+    const CSV_HEADERS = [
+      'Carimbo de data/hora', 'Consentimento TCLE', 'A1. Idade', 'A2. Sexo',
+      'A4. Categoria administrativa da IES', 'A6. Tempo de atuação docente',
+      'A7. Maior titulação', 'A8. Área de formação',
+      'A9. Ministra Engenharia de Software', 'A10. Uso de projetos em grupo',
+      ...DIMENSIONS.flatMap(d => [
+        `${d.id} (${d.name}) - Relevância (1-4)`,
+        `${d.id} (${d.name}) - Clareza (1-4)`,
+        `${d.id} (${d.name}) - Agrupamento (1-4)`,
+        `${d.id} (${d.name}) - Alternativa ausente`
+      ]),
+      'N1.1. Compreensível para o público-alvo',
+      'N1.2. Dimensão ou elemento faltante'
+    ];
+
+    const GAS_TEMPLATE = `const SHEET_ID = '1o0kqC00gIerU05FMCsLbPnCgFp2CsMdDly8ugYC2i8Q';
+const ACCESS_TOKEN = 'ufpb-design-space-2026';
+
+function doPost(e) {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sheet = ss.getSheetByName('Respostas');
+  const data = JSON.parse(e.postData.contents);
+  const row = [
+    data.timestamp || new Date().toISOString(),
+    data.tcle || '',
+    data.a1 || '', data.a2 || '', data.a4 || '',
+    data.a6 || '', data.a7 || '', data.a8 || '',
+    data.a9 || '', data.a10 || ''
+  ];
+  ['D1','D2','D3','D4','D5','D6','D7','D8','D9','D10','D11','D12'].forEach(id => {
+    const dim = (data.dims && data.dims[id]) || {};
+    row.push(dim.rel || '', dim.cla || '', dim.agr || '', dim.sug || '');
+  });
+  row.push(data.n1_1 || '', data.n1_2 || '');
+  sheet.appendRow(row);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  if (!e.parameter.token || e.parameter.token !== ACCESS_TOKEN) {
+    return ContentService.createTextOutput(JSON.stringify({ error: 'Unauthorized' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const sheet = ss.getSheetByName('Respostas');
+  const values = sheet.getDataRange().getValues();
+  return ContentService.createTextOutput(JSON.stringify({ rows: values.slice(1) }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // ==================== STATE ====================
+    const STORAGE_KEY_SUBMISSIONS = 'ds_prof_submissions_v1';
+    const STORAGE_KEY_PASS = 'ds_prof_dash_pass_v1';
+    const STORAGE_KEY_GAS = 'ds_prof_gas_cfg_v1';
+
+    let currentStep = 0; // 0: TCLE, 1: Bloco A + Overview, 2..13: D1..D12, 14: Bloco N, 15: Success/Declined
+    let formState = createEmptyFormState();
+    let submissions = loadStorage(STORAGE_KEY_SUBMISSIONS, []);
+    let dashUnlocked = false;
+    let charts = {};
+
+    function createEmptyFormState() {
+      const dims = {};
+      DIMENSIONS.forEach(d => { dims[d.id] = { rel: '', cla: '', agr: '', sug: '' }; });
+      return {
+        tcle: '',
+        a1: '', a2: '', a4: '', a4Outro: '', a6: '', a7: '', a8: '', a9: '', a10: '',
+        dims,
+        n1_1: '', n1_2: ''
+      };
+    }
+
+    function loadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function saveStorage(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        info: 'bg-slate-900 text-white',
+        success: 'bg-emerald-700 text-white',
+        error: 'bg-red-700 text-white',
+        warn: 'bg-amber-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    // ==================== FORM RENDERING ====================
+    function renderStep() {
+      const container = document.getElementById('form-step-container');
+      const progressCard = document.getElementById('form-progress-card');
+      const footer = document.getElementById('form-nav-footer');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const btnSubmit = document.getElementById('btn-submit');
+      const pills = document.getElementById('step-pills');
+
+      if (currentStep === 15) {
+        progressCard.classList.add('hidden');
+        footer.classList.add('hidden');
+        container.innerHTML = renderEndScreen();
+        bindEndScreenEvents();
+        lucide.createIcons();
+        return;
+      }
+
+      progressCard.classList.remove('hidden');
+      footer.classList.remove('hidden');
+
+      const totalSteps = 15;
+      const pct = Math.round(((currentStep + 1) / totalSteps) * 100);
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+      document.getElementById('step-percent').textContent = `${pct}%`;
+      document.getElementById('step-badge').textContent = `Etapa ${currentStep + 1} de ${totalSteps}`;
+
+      if (currentStep === 0) {
+        document.getElementById('step-title-label').textContent = 'Termo de Consentimento (TCLE)';
+        pills.classList.add('hidden');
+      } else {
+        pills.classList.remove('hidden');
+        renderStepPills();
+        if (currentStep === 1) document.getElementById('step-title-label').textContent = 'Design Space & Elegibilidade (Bloco A)';
+        else if (currentStep >= 2 && currentStep <= 13) {
+          const d = DIMENSIONS[currentStep - 2];
+          document.getElementById('step-title-label').textContent = `${d.id}. ${d.name}`;
+        } else {
+          document.getElementById('step-title-label').textContent = 'Avaliação Geral (Bloco N)';
+        }
+      }
+
+      btnPrev.disabled = currentStep === 0;
+      if (currentStep === 14) {
+        btnNext.classList.add('hidden');
+        btnSubmit.classList.remove('hidden');
+      } else {
+        btnNext.classList.remove('hidden');
+        btnSubmit.classList.add('hidden');
+      }
+
+      if (currentStep === 0) container.innerHTML = renderTCLE();
+      else if (currentStep === 1) container.innerHTML = renderBlockA();
+      else if (currentStep >= 2 && currentStep <= 13) container.innerHTML = renderDimensionStep(DIMENSIONS[currentStep - 2]);
+      else if (currentStep === 14) container.innerHTML = renderBlockN();
+
+      bindStepInputs();
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderStepPills() {
+      const pills = document.getElementById('step-pills');
+      const items = [
+        { idx: 1, label: 'Bloco A' },
+        ...DIMENSIONS.map((d, i) => ({ idx: i + 2, label: d.id })),
+        { idx: 14, label: 'Geral' }
+      ];
+      pills.innerHTML = items.map(it => {
+        const active = it.idx === currentStep;
+        return `<button type="button" data-jump="${it.idx}" class="px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition ${active ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${it.label}</button>`;
+      }).join('');
+      pills.querySelectorAll('button[data-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentStep = Number(btn.dataset.jump);
+          renderStep();
+        });
+      });
+    }
+
+    function renderTCLE() {
+      const accepted = formState.tcle === 'ACEITO';
+      const declined = formState.tcle === 'NAO_ACEITO';
+      return `
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">PPGI / Universidade Federal da Paraíba</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Termo de Consentimento Livre e Esclarecido (TCLE)</h2>
+            <p class="text-sm text-slate-500 mt-1">Pesquisa: <em>"Como Avaliamos a Colaboração? Percepções de Professores e Estudantes no Ensino de Computação"</em></p>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-6 max-h-[28rem] overflow-y-auto text-xs sm:text-sm text-slate-700 space-y-3.5 leading-relaxed">
+            <p class="font-bold text-slate-900 uppercase tracking-wide">PARTICIPAÇÃO NO QUESTIONÁRIO DE VALIDAÇÃO DO DESIGN SPACE – PROFESSORES</p>
+            <p><strong>Prezado(a) PARTICIPANTE DE PESQUISA,</strong></p>
+            <p>Você está sendo convidado(a) a participar da pesquisa intitulada "Como Avaliamos a Colaboração? Percepções de Professores e Estudantes no Ensino de Computação", desenvolvida no âmbito do Programa de Pós-Graduação em Informática da Universidade Federal da Paraíba (PPGI/UFPB), sob a responsabilidade do pesquisador doutorando Heraldo Gonçalves Lima Junior, orientado pelo professor Guido Lemos de Souza Filho, com coorientação da professora Danielle Rousy Dias Ricarte.</p>
+            <p>Para tanto você precisará assinar o TCLE que visa assegurar a proteção, a autonomia e o respeito aos participantes de pesquisa em todas as suas dimensões: física, psíquica, moral, intelectual, social, cultural e/ou espiritual – e que a estruturação, o conteúdo e forma de obtenção dele observam as diretrizes e normas regulamentadoras de pesquisas envolvendo seres humanos preconizadas pela Resolução 466/2012 e/ou Resolução 510/2016, do Conselho Nacional de Saúde e Ministério da Saúde.</p>
+            <p>Sua decisão de participar neste estudo deve ser voluntária e que ela não resultará em nenhum custo ou ônus financeiro para você (ou para o seu empregador, quando for este o caso) e que você não sofrerá nenhum tipo de prejuízo ou punição caso decida não participar desta pesquisa.</p>
+            <p>O objetivo desta pesquisa é caracterizar como a colaboração é atualmente avaliada em atividades colaborativas de Engenharia de Software no ensino superior de Computação e investigar as percepções de estudantes e docentes sobre esse processo, buscando identificar práticas, critérios, instrumentos, fontes de evidência, limitações e requisitos que possam orientar o desenvolvimento de um método de avaliação por pares da competência de colaboração.</p>
+            <p><strong>Para alcançar o objetivo geral, foram definidos os seguintes objetivos específicos:</strong></p>
+            <ol class="list-decimal pl-5 space-y-1">
+              <li>Caracterizar as práticas atualmente utilizadas por docentes para avaliar a colaboração em atividades colaborativas de Engenharia de Software no ensino superior de Computação;</li>
+              <li>Identificar quais dimensões da colaboração são consideradas relevantes para avaliação de dinâmicas de Engenharia de Software em grupo;</li>
+              <li>Identificar critérios e comportamentos que permitam tornar essas dimensões observáveis;</li>
+              <li>Analisar quais evidências podem apoiar a avaliação da colaboração;</li>
+              <li>Investigar as limitações percebidas na avaliação da colaboração por pares;</li>
+              <li>Comparar as perspectivas de estudantes, docentes e literatura;</li>
+              <li>Identificar possíveis conflitos entre validade avaliativa, viabilidade, transparência, privacidade e carga de trabalho;</li>
+              <li>Transformar os achados empíricos em um catálogo preliminar de requisitos rastreáveis para a proposição de um método melhorado de avaliação por pares;</li>
+              <li>Validar os requisitos identificados;</li>
+              <li>Validar um design space da avaliação da aprendizagem colaborativa no ensino de Engenharia de Software.</li>
+            </ol>
+            <p>Nesta etapa da pesquisa, o foco será avaliar e validar um Design Space desenvolvido a partir dos resultados de um Mapeamento Sistemático da Literatura sobre estratégias de avaliação em projetos colaborativos na Educação em Engenharia de Software.</p>
+            <p>O Design Space consiste em uma representação estruturada das principais dimensões, características e alternativas de projeto relacionadas à avaliação da aprendizagem em atividades colaborativas de Engenharia de Software, identificadas na literatura científica. Seu propósito é organizar o conhecimento existente no domínio e apoiar pesquisadores e professores na compreensão das possibilidades e decisões envolvidas no planejamento de estratégias avaliativas.</p>
+            <p>A participação de professores com experiência em Engenharia de Software é importante para verificar se essa representação é compreensível, relevante, abrangente, coerente e útil para o contexto educacional, bem como para identificar possíveis elementos ausentes, inadequados ou que necessitem de reformulação.</p>
+            <p>Caso você aceite participar desta etapa da pesquisa, será solicitado que responda a um questionário eletrônico, com duração estimada de aproximadamente 15 a 20 minutos. O questionário apresentará perguntas relacionadas:</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>à sua experiência como docente no ensino superior;</li>
+              <li>à sua experiência no ensino de Engenharia de Software e em atividades baseadas em projetos ou trabalhos colaborativos;</li>
+              <li>à clareza das dimensões e categorias apresentadas no Design Space;</li>
+              <li>à relevância dos elementos representados;</li>
+              <li>à adequação das alternativas de design para cada dimensão;</li>
+              <li>à existência de dimensões, categorias ou alternativas que deveriam ser incluídas, modificadas ou removidas.</li>
+            </ul>
+            <p>Algumas questões apresentarão alternativas ou escalas de avaliação e outras permitirão que você registre livremente suas opiniões e experiências.</p>
+            <p>Não haverá coleta de material biológico, gravação de voz, imagem ou vídeo nesta etapa da pesquisa.</p>
+
+            <h3 class="font-bold text-slate-900 pt-2">Riscos e Benefícios</h3>
+            <p>Sua participação nesta pesquisa envolve riscos mínimos.</p>
+            <p>Algumas questões poderão causar desconforto, constrangimento, cansaço ou lembrança de experiências negativas relacionadas a atividades de trabalho em grupo, avaliação de estudantes, conflitos entre participantes de atividades colaborativas ou práticas avaliativas consideradas inadequadas. Também poderá existir desconforto ao expressar opiniões críticas sobre processos pedagógicos ou avaliativos. Como o questionário será aplicado por meio eletrônico, existem ainda riscos inerentes ao ambiente virtual, como eventual acesso indevido às informações durante sua transmissão ou armazenamento. Para reduzir esses riscos:</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>você poderá deixar qualquer questão sem resposta;</li>
+              <li>poderá interromper o preenchimento do questionário a qualquer momento;</li>
+              <li>não será solicitado que identifique nominalmente estudantes, colegas, instituições ou outras pessoas;</li>
+              <li>serão coletados apenas dados necessários aos objetivos da pesquisa;</li>
+              <li>os resultados serão apresentados de forma agregada, evitando a identificação individual dos participantes;</li>
+              <li>os dados serão armazenados em ambiente protegido e acessível apenas à equipe de pesquisa autorizada.</li>
+            </ul>
+            <p>Se alguma questão lhe causar desconforto ou constrangimento, você poderá simplesmente não respondê-la ou encerrar sua participação, sem necessidade de apresentar justificativa.</p>
+            <p>Não são previstos benefícios individuais diretos decorrentes de sua participação. Como benefício indireto, espera-se que os resultados contribuam para a compreensão das necessidades de professores e estudantes relacionadas à avaliação da colaboração em atividades colaborativas de programação e subsidiem o desenvolvimento de métodos avaliativos mais claros, fundamentados, transparentes, confiáveis, justos e pedagogicamente adequados ao ensino de Engenharia de Software.</p>
+
+            <h3 class="font-bold text-slate-900 pt-2">Sigilo, Anonimato e Privacidade</h3>
+            <p>O questionário foi planejado para ser respondido de forma anônima. Não serão solicitados identificadores pessoais diretos, como nome, matrícula funcional, CPF ou endereço pessoal. As respostas poderão ser utilizadas na elaboração de tese de doutorado, artigos científicos, relatórios, apresentações em congressos, seminários, aulas, palestras e outras formas de divulgação científica, sempre sem identificação individual dos participantes.</p>
+            <p>Respostas abertas eventualmente utilizadas para exemplificar os resultados serão apresentadas de forma anônima. Caso o participante inclua espontaneamente em sua resposta alguma informação que possa identificar pessoas ou instituições, essa informação será removida ou generalizada antes da divulgação.</p>
+            <p>Os pesquisadores responsabilizam-se pela guarda, proteção e confidencialidade dos dados coletados. Os dados serão armazenados em ambiente protegido, com acesso restrito aos pesquisadores autorizados, pelo período previsto nas normas éticas aplicáveis e no protocolo aprovado pelo Comitê de Ética em Pesquisa, sendo posteriormente descartados de forma segura.</p>
+            <p>Por se tratar de questionário anônimo, após o envio das respostas poderá não ser tecnicamente possível identificar quais registros pertencem especificamente a você. Por essa razão, após a submissão definitiva do questionário, poderá não ser possível solicitar a exclusão individual de suas respostas, uma vez que não haverá informação que permita relacioná-las à sua identidade.</p>
+
+            <h3 class="font-bold text-slate-900 pt-2">Autonomia</h3>
+            <p>Sua participação é inteiramente voluntária. Você poderá recusar-se a participar ou interromper sua participação a qualquer momento antes do envio definitivo do questionário, sem necessidade de apresentar justificativa e sem que isso produza qualquer prejuízo profissional, funcional, acadêmico ou institucional. Você também poderá deixar qualquer pergunta sem resposta. A decisão de participar ou não participar não será comunicada a chefias, coordenações, estudantes ou outros docentes. Você poderá solicitar esclarecimentos sobre os objetivos, procedimentos, riscos, benefícios e utilização dos dados antes, durante ou depois da pesquisa, entrando em contato com os pesquisadores responsáveis por meio dos dados apresentados neste documento.</p>
+
+            <h3 class="font-bold text-slate-900 pt-2">Devolutiva dos resultados</h3>
+            <p>Os resultados gerais da pesquisa poderão ser solicitados a partir de maio/2027, por meio do endereço eletrônico do pesquisador indicado neste documento. A devolutiva poderá ocorrer mediante envio de relatório sintético, documento eletrônico, publicação científica ou outro material que apresente os principais resultados da investigação. Os dados serão divulgados exclusivamente de forma agregada ou anonimizada. Os dados obtidos por meio deste questionário serão utilizados para as finalidades descritas neste protocolo de pesquisa. Qualquer utilização para objetivos substancialmente diferentes deverá observar as exigências éticas aplicáveis.</p>
+
+            <h3 class="font-bold text-slate-900 pt-2">Informações de Contato dos Pesquisadores</h3>
+            <div class="space-y-2 bg-white p-3.5 rounded-lg border border-slate-200">
+              <p><strong>Pesquisador responsável:</strong><br/>Heraldo Gonçalves Lima Junior<br/>Doutorando do Programa de Pós-Graduação em Informática — PPGI/UFPB<br/>E-mail para contato: <a href="mailto:heraldo.junior@ifsertao-pe.edu.br" class="text-brand-600 underline">heraldo.junior@ifsertao-pe.edu.br</a><br/>Telefone para contato: (87) 99944-8112</p>
+              <p><strong>Outros pesquisadores:</strong><br/>Guido Lemos de Souza Filho (Orientador) — PPGI/UFPB<br/>E-mail para contato: <a href="mailto:guido@lavid.ufpb.br" class="text-brand-600 underline">guido@lavid.ufpb.br</a> | Telefone para contato: (83) 3216-7506<br/>Danielle Rousy Dias Ricarte (Coorientadora) — PPGI/UFPB<br/>E-mail para contato: <a href="mailto:danielle@ci.ufpb.br" class="text-brand-600 underline">danielle@ci.ufpb.br</a> | Telefone para contato: (83) 3216-7506</p>
+              <p><strong>Centro de Informática da UFPB:</strong> Av. dos Escoteiros, S/N. Mangabeira, João Pessoa – PB. CEP: 58058-600. Telefone: +55 (83) 3216-7567. E-mail: <a href="mailto:direcao@ci.ufpb.br" class="text-brand-600 underline">direcao@ci.ufpb.br</a>. Horário de atendimento: 08:00 – 12:00 / 13:00 – 17:00</p>
+              <p><strong>Comitê de Ética em Pesquisa (CEP)/CCS/UFPB:</strong> Centro de Ciências da Saúde (1º andar) da Universidade Federal da Paraíba, Campus I – Cidade Universitária / CEP: 58.051-900 – João Pessoa-PB. Telefone: +55 (83) 3216-7791. E-mail: <a href="mailto:comitedeetica@ccs.ufpb.br" class="text-brand-600 underline">comitedeetica@ccs.ufpb.br</a>. Horário de Funcionamento: de 07h às 12h e de 13h às 16h. Homepage: <a href="http://www.ccs.ufpb.br/eticaccsufpb" target="_blank" rel="noopener noreferrer" class="text-brand-600 underline">http://www.ccs.ufpb.br/eticaccsufpb</a></p>
+            </div>
+            <p class="font-semibold text-slate-800">Recomenda-se que você salve ou imprima uma cópia deste documento para consulta futura.</p>
+          </div>
+
+          <div class="space-y-3">
+            <p class="text-sm font-bold text-slate-800">Manifestação de Consentimento <span class="text-red-500">*</span></p>
+            <label class="flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition ${accepted ? 'border-brand-600 bg-brand-50/60' : 'border-slate-200 hover:bg-slate-50'}">
+              <input type="radio" name="tcle_choice" value="ACEITO" ${accepted ? 'checked' : ''} class="mt-0.5 accent-brand-600 w-4 h-4" />
+              <span class="text-sm font-medium text-slate-800">Li o TCLE, fui devidamente esclarecido(a) e <strong>ACEITO</strong> voluntariamente participar da pesquisa.</span>
+            </label>
+            <label class="flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition ${declined ? 'border-red-400 bg-red-50/50' : 'border-slate-200 hover:bg-slate-50'}">
+              <input type="radio" name="tcle_choice" value="NAO_ACEITO" ${declined ? 'checked' : ''} class="mt-0.5 accent-red-600 w-4 h-4" />
+              <span class="text-sm font-medium text-slate-700"><strong>NÃO ACEITO</strong> participar da pesquisa.</span>
+            </label>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDesignSpaceGrid() {
+      const catOrder = ['escopo', 'pedagogico', 'metodos', 'suporte'];
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${catOrder.map(catKey => {
+            const cat = CATEGORIES[catKey];
+            const dims = DIMENSIONS.filter(d => d.category === catKey);
+            return `
+              <div class="${cat.css} rounded-2xl border border-slate-200 overflow-hidden bg-white">
+                <div class="cat-bar px-4 py-2.5 text-white flex items-center justify-between">
+                  <span class="font-bold text-xs sm:text-sm">${cat.name}</span>
+                  <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full font-semibold">${dims.length} dimensões</span>
+                </div>
+                <div class="p-3.5 space-y-2.5">
+                  ${dims.map(d => `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                      <p class="text-xs font-bold text-slate-800">${d.id}. ${d.name}</p>
+                      <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Alternativas de design:</p>
+                      <div class="flex flex-wrap gap-1 mt-1">
+                        ${d.alternatives.map(a => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">${a}</span>`).join('')}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderBlockA() {
+      const radioGroup = (name, label, options, current) => `
+        <div class="space-y-2">
+          <label class="block text-sm font-semibold text-slate-800">${label}</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${options.map(opt => `
+              <label class="flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer text-sm transition ${current === opt ? 'border-brand-600 bg-brand-50/60 font-medium text-brand-900' : 'border-slate-200 hover:bg-slate-50 text-slate-700'}">
+                <input type="radio" name="${name}" value="${opt}" ${current === opt ? 'checked' : ''} class="accent-brand-600" />
+                <span>${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="p-6 sm:p-8 space-y-8">
+          <div class="space-y-3">
+            <h2 class="text-xl font-extrabold text-slate-900">Design Space Proposto (Visão Geral)</h2>
+            <p class="text-sm text-slate-600">Analise as 12 dimensões e suas alternativas organizadas em quatro categorias antes de responder ao Bloco A e às avaliações por dimensão.</p>
+            ${renderDesignSpaceGrid()}
+          </div>
+
+          <div class="border-t border-slate-200 pt-6 space-y-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Bloco A — Elegibilidade</span>
+              <h3 class="text-lg font-bold text-slate-900 mt-0.5">Perfil e Experiência Docente</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label for="field-a1" class="block text-sm font-semibold text-slate-800 mb-1.5">A1. Informe sua idade</label>
+                <select id="field-a1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="">Selecione...</option>
+                  ${['Entre 18 e 30 anos', 'Entre 31 e 40 anos', 'Entre 41 e 50 anos', '51 anos ou mais'].map(v => `<option value="${v}" ${formState.a1 === v ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label for="field-a2" class="block text-sm font-semibold text-slate-800 mb-1.5">A2. Sexo</label>
+                <select id="field-a2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="">Selecione...</option>
+                  ${['Masculino', 'Feminino', 'Prefiro não informar'].map(v => `<option value="${v}" ${formState.a2 === v ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            ${radioGroup('a4', 'A4. Qual é a categoria administrativa da instituição de ensino superior em que você atua?', ['Pública federal', 'Pública estadual', 'Pública municipal', 'Privada', 'Não sei informar', 'Outro'], formState.a4)}
+
+            <div id="a4-outro-wrap" class="${formState.a4 === 'Outro' ? '' : 'hidden'}">
+              <label for="field-a4-outro" class="block text-xs font-semibold text-slate-700 mb-1">Especifique a categoria administrativa:</label>
+              <input id="field-a4-outro" type="text" value="${escapeHtml(formState.a4Outro)}" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" placeholder="Digite aqui..." />
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <div>
+                <label for="field-a6" class="block text-sm font-semibold text-slate-800 mb-1.5">A6. Há quanto tempo você atua como docente no ensino superior?</label>
+                <select id="field-a6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="">Selecione...</option>
+                  ${['Até 5 anos', 'De 6 a 10 anos', 'De 11 a 15 anos', 'Mais de 16 anos'].map(v => `<option value="${v}" ${formState.a6 === v ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label for="field-a7" class="block text-sm font-semibold text-slate-800 mb-1.5">A7. Qual a sua maior titulação?</label>
+                <select id="field-a7" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                  <option value="">Selecione...</option>
+                  ${['Especialização', 'Mestrado', 'Doutorado', 'Pós-doutorado'].map(v => `<option value="${v}" ${formState.a7 === v ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="field-a8" class="block text-sm font-semibold text-slate-800 mb-1.5">A8. Qual a área de formação da sua maior titulação?</label>
+              <input id="field-a8" type="text" value="${escapeHtml(formState.a8)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="Ex.: Ciência da Computação, Engenharia de Software, Sistemas de Informação..." />
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              ${radioGroup('a9', 'A9. Ministra ou já ministrou disciplinas da área de Engenharia de Software?', ['Sim', 'Não'], formState.a9)}
+              ${radioGroup('a10', 'A10. Faz ou já fez uso de projetos em grupo durante as suas disciplinas?', ['Sim, frequentemente', 'Sim, algumas vezes', 'Não'], formState.a10)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDimensionStep(dim) {
+      const cat = CATEGORIES[dim.category];
+      const val = formState.dims[dim.id];
+
+      const likertRow = (field, qCode, question, lowLabel, highLabel) => `
+        <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
+          <p class="text-sm font-semibold text-slate-900"><span class="text-brand-700">${qCode}.</span> ${question}</p>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <span class="text-xs text-slate-500 sm:w-32 shrink-0">${lowLabel}</span>
+            <div class="grid grid-cols-4 gap-2 flex-1">
+              ${[1, 2, 3, 4].map(n => `
+                <button type="button" data-dim="${dim.id}" data-field="${field}" data-val="${n}"
+                  class="likert-btn py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:border-brand-600 transition ${String(val[field]) === String(n) ? 'selected' : ''}">
+                  ${n}
+                </button>
+              `).join('')}
+            </div>
+            <span class="text-xs text-slate-500 sm:w-32 sm:text-right shrink-0">${highLabel}</span>
+          </div>
+        </div>
+      `;
+
+      return `
+        <div class="${cat.css}">
+          <div class="cat-bar px-6 py-4 text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider opacity-90">${dim.letter}. Categoria: ${cat.name}</span>
+              <h2 class="text-xl font-extrabold mt-0.5">Dimensão ${dim.id} — ${dim.name}</h2>
+            </div>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-white/20">${dim.alternatives.length} alternativas</span>
+          </div>
+
+          <div class="p-6 sm:p-8 space-y-6">
+            <div class="p-4 rounded-2xl cat-badge space-y-2.5">
+              <p class="text-xs sm:text-sm font-medium">${dim.def}</p>
+              <p class="text-[11px] font-bold uppercase tracking-wider opacity-85 pt-1">Alternativas de design desta dimensão:</p>
+              <div class="flex flex-wrap gap-1.5">
+                ${dim.alternatives.map(a => `<span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/90 text-slate-800 border border-black/10">${a}</span>`).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              ${likertRow('rel', `${dim.code}.1`, 'Em que medida a dimensão é RELEVANTE para caracterizar o design space da avaliação da aprendizagem colaborativa?', '1 — Não relevante', '4 — Muito relevante')}
+              ${likertRow('cla', `${dim.code}.2`, 'Em que medida a definição da dimensão é CLARA E COMPREENSÍVEL?', '1 — Não clara', '4 — Muito clara')}
+              ${likertRow('agr', `${dim.code}.3`, 'Os elementos acima estão ADEQUADAMENTE AGRUPADOS nesta dimensão?', '1 — Totalmente inadequados', '4 — Totalmente adequados')}
+            </div>
+
+            <div>
+              <label for="dim-sug-${dim.id}" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                <span class="text-brand-700">${dim.code}.4.</span> Há alguma alternativa relevante para essa dimensão que não esteja representada? Em caso positivo, qual?
+              </label>
+              <textarea id="dim-sug-${dim.id}" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" placeholder="Opcional — descreva sua sugestão...">${escapeHtml(val.sug)}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBlockN() {
+      return `
+        <div class="p-6 sm:p-8 space-y-6">
+          <div class="border-b border-slate-100 pb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600">Bloco N — Avaliação Geral</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Avaliação do Artefato como um Todo</h2>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-brand-50/70 border border-brand-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
+              <i data-lucide="info" class="w-4 h-4 text-brand-600 shrink-0 mt-0.5"></i>
+              <p><strong>Observação:</strong> Caso queira revisar a estrutura completa das 4 categorias, 12 dimensões e alternativas de design antes de responder, clique no botão ao lado para consultar o Design Space proposto.</p>
+            </div>
+            <button id="btn-open-ds-modal" type="button" class="w-full sm:w-auto shrink-0 px-4 py-2.5 rounded-xl bg-brand-600 text-white text-xs sm:text-sm font-semibold hover:bg-brand-700 transition flex items-center justify-center gap-2 shadow-sm">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              <span>Visualizar Design Space</span>
+            </button>
+          </div>
+
+          <div class="space-y-2.5">
+            <p class="text-sm font-semibold text-slate-800">N1.1. O design space proposto é compreensível para o público-alvo (professores que avaliam projetos desenvolvidos em grupo por alunos de graduação na área de engenharia de software)?</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              ${['Sim', 'Em partes', 'Não'].map(opt => `
+                <label class="flex items-center justify-center gap-2 p-3.5 rounded-xl border cursor-pointer text-sm font-semibold transition ${formState.n1_1 === opt ? 'border-brand-600 bg-brand-50 text-brand-900' : 'border-slate-200 hover:bg-slate-50 text-slate-700'}">
+                  <input type="radio" name="n1_1" value="${opt}" ${formState.n1_1 === opt ? 'checked' : ''} class="accent-brand-600" />
+                  <span>${opt}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label for="field-n1-2" class="block text-sm font-semibold text-slate-800 mb-1.5">N1.2. Falta alguma dimensão ou elemento constitutivo no design space proposto? Em caso positivo, qual?</label>
+            <textarea id="field-n1-2" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" placeholder="Opcional — compartilhe observações gerais...">${escapeHtml(formState.n1_2)}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEndScreen() {
+      if (formState.tcle === 'NAO_ACEITO') {
+        return `
+          <div class="p-8 sm:p-10 text-center space-y-4">
+            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center mx-auto">
+              <i data-lucide="info" class="w-7 h-7"></i>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900">Agradecemos sua atenção!</h2>
+            <p class="text-sm text-slate-600 max-w-lg mx-auto">Você informou que não concorda com o TCLE. Por esse motivo, sua participação foi encerrada sem registro de respostas.</p>
+            <button id="btn-restart-form" type="button" class="px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              Voltar ao Início
+            </button>
+          </div>
+        `;
+      }
+      return `
+        <div class="p-8 sm:p-10 text-center space-y-5">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+            <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900">Resposta Registrada com Sucesso!</h2>
+            <p class="text-sm text-slate-600 max-w-lg mx-auto mt-1.5">Muito obrigado por contribuir para a validação do Design Space da avaliação da aprendizagem colaborativa (PPGI/UFPB).</p>
+          </div>
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button id="btn-restart-form" type="button" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition">
+              Enviar Nova Resposta
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindEndScreenEvents() {
+      const btn = document.getElementById('btn-restart-form');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          formState = createEmptyFormState();
+          currentStep = 0;
+          renderStep();
+        });
+      }
+    }
+
+    function bindStepInputs() {
+      document.querySelectorAll('input[name="tcle_choice"]').forEach(el => {
+        el.addEventListener('change', () => { formState.tcle = el.value; renderStep(); });
+      });
+
+      if (currentStep === 1) {
+        const bind = (id, key) => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', () => { formState[key] = el.value; });
+        };
+        bind('field-a1', 'a1');
+        bind('field-a2', 'a2');
+        bind('field-a4-outro', 'a4Outro');
+        bind('field-a6', 'a6');
+        bind('field-a7', 'a7');
+        bind('field-a8', 'a8');
+        ['a4', 'a9', 'a10'].forEach(name => {
+          document.querySelectorAll(`input[name="${name}"]`).forEach(el => {
+            el.addEventListener('change', () => {
+              formState[name] = el.value;
+              if (name === 'a4') {
+                document.getElementById('a4-outro-wrap').classList.toggle('hidden', el.value !== 'Outro');
+              }
+              renderStep();
+            });
+          });
+        });
+      }
+
+      if (currentStep >= 2 && currentStep <= 13) {
+        const d = DIMENSIONS[currentStep - 2];
+        document.querySelectorAll('.likert-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            formState.dims[btn.dataset.dim][btn.dataset.field] = Number(btn.dataset.val);
+            renderStep();
+          });
+        });
+        const sugEl = document.getElementById(`dim-sug-${d.id}`);
+        if (sugEl) sugEl.addEventListener('input', () => { formState.dims[d.id].sug = sugEl.value; });
+      }
+
+      if (currentStep === 14) {
+        document.querySelectorAll('input[name="n1_1"]').forEach(el => {
+          el.addEventListener('change', () => { formState.n1_1 = el.value; renderStep(); });
+        });
+        const n2 = document.getElementById('field-n1-2');
+        if (n2) n2.addEventListener('input', () => { formState.n1_2 = n2.value; });
+        const openDsBtn = document.getElementById('btn-open-ds-modal');
+        if (openDsBtn) {
+          openDsBtn.addEventListener('click', () => {
+            document.getElementById('ds-modal-body').innerHTML = renderDesignSpaceGrid();
+            document.getElementById('modal-design-space').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+            lucide.createIcons();
+          });
+        }
+      }
+    }
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      if (currentStep > 0) { currentStep--; renderStep(); }
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      if (currentStep === 0) {
+        if (!formState.tcle) {
+          showToast('Selecione uma opção do TCLE para prosseguir.', 'warn');
+          return;
+        }
+        if (formState.tcle === 'NAO_ACEITO') {
+          currentStep = 15;
+          renderStep();
+          return;
+        }
+      }
+      if (currentStep < 14) { currentStep++; renderStep(); }
+    });
+
+    document.getElementById('btn-submit').addEventListener('click', async () => {
+      const payload = {
+        timestamp: new Date().toISOString(),
+        tcle: 'Li o TCLE, fui devidamente esclarecido(a) e ACEITO voluntariamente participar da pesquisa.',
+        a1: formState.a1,
+        a2: formState.a2,
+        a4: formState.a4 === 'Outro' ? (formState.a4Outro || 'Outro') : formState.a4,
+        a6: formState.a6,
+        a7: formState.a7,
+        a8: formState.a8,
+        a9: formState.a9,
+        a10: formState.a10,
+        dims: JSON.parse(JSON.stringify(formState.dims)),
+        n1_1: formState.n1_1,
+        n1_2: formState.n1_2
+      };
+
+      submissions.unshift(payload);
+      saveStorage(STORAGE_KEY_SUBMISSIONS, submissions);
+
+      const gasCfg = loadStorage(STORAGE_KEY_GAS, {});
+      if (gasCfg.url) {
+        try {
+          await fetch(gasCfg.url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          showToast('Enviado para a planilha e salvo localmente!', 'success');
+        } catch (_) {
+          showToast('Salvo localmente. Não foi possível contatar o Apps Script.', 'warn');
+        }
+      } else {
+        showToast('Resposta registrada com sucesso!', 'success');
+      }
+
+      currentStep = 15;
+      renderStep();
+    });
+
+    function closeDsModal() {
+      document.getElementById('modal-design-space').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+    document.getElementById('btn-close-ds-modal').addEventListener('click', closeDsModal);
+    document.getElementById('btn-close-ds-modal-footer').addEventListener('click', closeDsModal);
+    document.getElementById('modal-design-space').addEventListener('click', e => {
+      if (e.target.id === 'modal-design-space') closeDsModal();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !document.getElementById('modal-design-space').classList.contains('hidden')) closeDsModal();
+    });
+
+    // ==================== HELPERS ====================
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return isNaN(d.getTime()) ? String(iso).slice(0, 10) : d.toLocaleDateString('pt-BR');
+    }
+
+    // Init
+    renderStep();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
