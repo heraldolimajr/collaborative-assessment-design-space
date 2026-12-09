@@ -834,7 +834,7 @@ function doGet(e) {
       submissions.unshift(payload);
       saveStorage(STORAGE_KEY_SUBMISSIONS, submissions);
 
-      const gasCfg = loadStorage(STORAGE_KEY_GAS, {});
+      const gasCfg = loadStorage(STORAGE_KEY_GAS, {url: 'https://script.google.com/macros/s/AKfycbwT-booFIzIBlJnihK88dmPqO0JHTWV1aSjr8YZOpRjhgLr5zkdI82jn06PgNu1KWuTLQ/exec'});
       if (gasCfg.url) {
         try {
           await fetch(gasCfg.url, {
