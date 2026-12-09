@@ -377,7 +377,9 @@ function doGet(e) {
       }).join('');
       pills.querySelectorAll('button[data-jump]').forEach(btn => {
         btn.addEventListener('click', () => {
-          currentStep = Number(btn.dataset.jump);
+          const target = Number(btn.dataset.jump);
+          if (target > currentStep && !validateCurrentStep()) return;
+          currentStep = target;
           renderStep();
         });
       });
@@ -514,7 +516,7 @@ function doGet(e) {
     function renderBlockA() {
       const radioGroup = (name, label, options, current) => `
         <div class="space-y-2">
-          <label class="block text-sm font-semibold text-slate-800">${label}</label>
+          <label class="block text-sm font-semibold text-slate-800">${label} <span class="text-red-500">*</span></label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             ${options.map(opt => `
               <label class="flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer text-sm transition ${current === opt ? 'border-brand-600 bg-brand-50/60 font-medium text-brand-900' : 'border-slate-200 hover:bg-slate-50 text-slate-700'}">
@@ -542,14 +544,14 @@ function doGet(e) {
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label for="field-a1" class="block text-sm font-semibold text-slate-800 mb-1.5">A1. Informe sua idade</label>
+                <label for="field-a1" class="block text-sm font-semibold text-slate-800 mb-1.5">A1. Informe sua idade <span class="text-red-500">*</span></label>
                 <select id="field-a1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
                   <option value="">Selecione...</option>
                   ${['Entre 18 e 30 anos', 'Entre 31 e 40 anos', 'Entre 41 e 50 anos', '51 anos ou mais'].map(v => `<option value="${v}" ${formState.a1 === v ? 'selected' : ''}>${v}</option>`).join('')}
                 </select>
               </div>
               <div>
-                <label for="field-a2" class="block text-sm font-semibold text-slate-800 mb-1.5">A2. Sexo</label>
+                <label for="field-a2" class="block text-sm font-semibold text-slate-800 mb-1.5">A2. Sexo <span class="text-red-500">*</span></label>
                 <select id="field-a2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
                   <option value="">Selecione...</option>
                   ${['Masculino', 'Feminino', 'Prefiro não informar'].map(v => `<option value="${v}" ${formState.a2 === v ? 'selected' : ''}>${v}</option>`).join('')}
@@ -566,14 +568,14 @@ function doGet(e) {
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label for="field-a6" class="block text-sm font-semibold text-slate-800 mb-1.5">A6. Há quanto tempo você atua como docente no ensino superior?</label>
+                <label for="field-a6" class="block text-sm font-semibold text-slate-800 mb-1.5">A6. Há quanto tempo você atua como docente no ensino superior? <span class="text-red-500">*</span></label>
                 <select id="field-a6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
                   <option value="">Selecione...</option>
                   ${['Até 5 anos', 'De 6 a 10 anos', 'De 11 a 15 anos', 'Mais de 16 anos'].map(v => `<option value="${v}" ${formState.a6 === v ? 'selected' : ''}>${v}</option>`).join('')}
                 </select>
               </div>
               <div>
-                <label for="field-a7" class="block text-sm font-semibold text-slate-800 mb-1.5">A7. Qual a sua maior titulação?</label>
+                <label for="field-a7" class="block text-sm font-semibold text-slate-800 mb-1.5">A7. Qual a sua maior titulação? <span class="text-red-500">*</span></label>
                 <select id="field-a7" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
                   <option value="">Selecione...</option>
                   ${['Especialização', 'Mestrado', 'Doutorado', 'Pós-doutorado'].map(v => `<option value="${v}" ${formState.a7 === v ? 'selected' : ''}>${v}</option>`).join('')}
@@ -582,7 +584,7 @@ function doGet(e) {
             </div>
 
             <div>
-              <label for="field-a8" class="block text-sm font-semibold text-slate-800 mb-1.5">A8. Qual a área de formação da sua maior titulação?</label>
+              <label for="field-a8" class="block text-sm font-semibold text-slate-800 mb-1.5">A8. Qual a área de formação da sua maior titulação? <span class="text-red-500">*</span></label>
               <input id="field-a8" type="text" value="${escapeHtml(formState.a8)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="Ex.: Ciência da Computação, Engenharia de Software, Sistemas de Informação..." />
             </div>
 
@@ -601,7 +603,7 @@ function doGet(e) {
 
       const likertRow = (field, qCode, question, lowLabel, highLabel) => `
         <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
-          <p class="text-sm font-semibold text-slate-900"><span class="text-brand-700">${qCode}.</span> ${question}</p>
+          <p class="text-sm font-semibold text-slate-900"><span class="text-brand-700">${qCode}.</span> ${question} <span class="text-red-500">*</span></p>
           <div class="flex flex-col sm:flex-row sm:items-center gap-3">
             <span class="text-xs text-slate-500 sm:w-32 shrink-0">${lowLabel}</span>
             <div class="grid grid-cols-4 gap-2 flex-1">
@@ -644,7 +646,7 @@ function doGet(e) {
 
             <div>
               <label for="dim-sug-${dim.id}" class="block text-sm font-semibold text-slate-800 mb-1.5">
-                <span class="text-brand-700">${dim.code}.4.</span> Há alguma alternativa relevante para essa dimensão que não esteja representada? Em caso positivo, qual?
+                <span class="text-brand-700">${dim.code}.4.</span> Há alguma alternativa relevante para essa dimensão que não esteja representada? Em caso positivo, qual? <span class="text-xs font-normal text-slate-400">(Opcional)</span>
               </label>
               <textarea id="dim-sug-${dim.id}" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" placeholder="Opcional — descreva sua sugestão...">${escapeHtml(val.sug)}</textarea>
             </div>
@@ -673,7 +675,7 @@ function doGet(e) {
           </div>
 
           <div class="space-y-2.5">
-            <p class="text-sm font-semibold text-slate-800">N1.1. O design space proposto é compreensível para o público-alvo (professores que avaliam projetos desenvolvidos em grupo por alunos de graduação na área de engenharia de software)?</p>
+            <p class="text-sm font-semibold text-slate-800">N1.1. O design space proposto é compreensível para o público-alvo (professores que avaliam projetos desenvolvidos em grupo por alunos de graduação na área de engenharia de software)? <span class="text-red-500">*</span></p>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               ${['Sim', 'Em partes', 'Não'].map(opt => `
                 <label class="flex items-center justify-center gap-2 p-3.5 rounded-xl border cursor-pointer text-sm font-semibold transition ${formState.n1_1 === opt ? 'border-brand-600 bg-brand-50 text-brand-900' : 'border-slate-200 hover:bg-slate-50 text-slate-700'}">
@@ -685,7 +687,7 @@ function doGet(e) {
           </div>
 
           <div>
-            <label for="field-n1-2" class="block text-sm font-semibold text-slate-800 mb-1.5">N1.2. Falta alguma dimensão ou elemento constitutivo no design space proposto? Em caso positivo, qual?</label>
+            <label for="field-n1-2" class="block text-sm font-semibold text-slate-800 mb-1.5">N1.2. Falta alguma dimensão ou elemento constitutivo no design space proposto? Em caso positivo, qual? <span class="text-xs font-normal text-slate-400">(Opcional)</span></label>
             <textarea id="field-n1-2" rows="4" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-brand-600" placeholder="Opcional — compartilhe observações gerais...">${escapeHtml(formState.n1_2)}</textarea>
           </div>
         </div>
@@ -799,22 +801,62 @@ function doGet(e) {
       if (currentStep > 0) { currentStep--; renderStep(); }
     });
 
-    document.getElementById('btn-next').addEventListener('click', () => {
+    function validateCurrentStep() {
       if (currentStep === 0) {
         if (!formState.tcle) {
           showToast('Selecione uma opção do TCLE para prosseguir.', 'warn');
-          return;
+          return false;
         }
-        if (formState.tcle === 'NAO_ACEITO') {
-          currentStep = 15;
-          renderStep();
-          return;
+        return true;
+      }
+      if (currentStep === 1) {
+        const missing = [];
+        if (!formState.a1) missing.push('A1 (Idade)');
+        if (!formState.a2) missing.push('A2 (Sexo)');
+        if (!formState.a4) missing.push('A4 (Categoria da IES)');
+        if (formState.a4 === 'Outro' && !formState.a4Outro.trim()) missing.push('A4 (Especificar categoria)');
+        if (!formState.a6) missing.push('A6 (Tempo de docência)');
+        if (!formState.a7) missing.push('A7 (Maior titulação)');
+        if (!formState.a8.trim()) missing.push('A8 (Área de formação)');
+        if (!formState.a9) missing.push('A9 (Ministra Eng. Software)');
+        if (!formState.a10) missing.push('A10 (Uso de projetos em grupo)');
+        if (missing.length) {
+          showToast(`Preencha os campos obrigatórios: ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? '...' : ''}`, 'warn');
+          return false;
         }
+        return true;
+      }
+      if (currentStep >= 2 && currentStep <= 13) {
+        const d = DIMENSIONS[currentStep - 2];
+        const val = formState.dims[d.id];
+        if (!val.rel || !val.cla || !val.agr) {
+          showToast(`Responda às 3 escalas obrigatórias (${d.code}.1, ${d.code}.2 e ${d.code}.3) antes de avançar.`, 'warn');
+          return false;
+        }
+        return true;
+      }
+      if (currentStep === 14) {
+        if (!formState.n1_1) {
+          showToast('Responda à questão obrigatória N1.1 antes de enviar.', 'warn');
+          return false;
+        }
+        return true;
+      }
+      return true;
+    }
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      if (!validateCurrentStep()) return;
+      if (currentStep === 0 && formState.tcle === 'NAO_ACEITO') {
+        currentStep = 15;
+        renderStep();
+        return;
       }
       if (currentStep < 14) { currentStep++; renderStep(); }
     });
 
     document.getElementById('btn-submit').addEventListener('click', async () => {
+      if (!validateCurrentStep()) return;
       const payload = {
         timestamp: new Date().toISOString(),
         tcle: 'Li o TCLE, fui devidamente esclarecido(a) e ACEITO voluntariamente participar da pesquisa.',
@@ -834,7 +876,8 @@ function doGet(e) {
       submissions.unshift(payload);
       saveStorage(STORAGE_KEY_SUBMISSIONS, submissions);
 
-      const gasCfg = loadStorage(STORAGE_KEY_GAS, {url: 'https://script.google.com/macros/s/AKfycbwT-booFIzIBlJnihK88dmPqO0JHTWV1aSjr8YZOpRjhgLr5zkdI82jn06PgNu1KWuTLQ/exec'});
+      const gasCfg = loadStorage(STORAGE_KEY_GAS, { url: 'https://script.google.com/macros/s/AKfycbwT-booFIzIBlJnihK88dmPqO0JHTWV1aSjr8YZOpRjhgLr5zkdI82jn06PgNu1KWuTLQ/exec' });
+      if (!gasCfg.url) gasCfg.url = 'https://script.google.com/macros/s/AKfycbwT-booFIzIBlJnihK88dmPqO0JHTWV1aSjr8YZOpRjhgLr5zkdI82jn06PgNu1KWuTLQ/exec';
       if (gasCfg.url) {
         try {
           await fetch(gasCfg.url, {
