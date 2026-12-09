@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Design Space | Questionário de Validação (Professores)</title>
+  <title>Questionário de Avaliação de Design Space</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -44,11 +44,11 @@
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-          <i data-lucide="layers" class="w-5 h-5"></i>
+          <i data-lucide="clipboard-list" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Design Space — Validação Docente</h1>
-          <p class="text-xs text-slate-500 hidden sm:block truncate">PPGI / UFPB • Avaliação da Aprendizagem Colaborativa em ES</p>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Questionário de Avaliação de Design Space</h1>
+          <p class="text-xs text-slate-500 hidden sm:block truncate">Avaliação da Aprendizagem Colaborativa em Projetos de ES</p>
         </div>
       </div>
 
@@ -303,7 +303,7 @@ function doGet(e) {
     }
 
     // ==================== FORM RENDERING ====================
-    function renderStep() {
+    function renderStep(shouldScroll = true) {
       const container = document.getElementById('form-step-container');
       const progressCard = document.getElementById('form-progress-card');
       const footer = document.getElementById('form-nav-footer');
@@ -361,7 +361,7 @@ function doGet(e) {
 
       bindStepInputs();
       lucide.createIcons();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderStepPills() {
@@ -499,7 +499,8 @@ function doGet(e) {
                   ${dims.map(d => `
                     <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                       <p class="text-xs font-bold text-slate-800">${d.id}. ${d.name}</p>
-                      <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mt-1">Alternativas de design:</p>
+                      <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">${d.def}</p>
+                      <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mt-1.5">Alternativas de design:</p>
                       <div class="flex flex-wrap gap-1 mt-1">
                         ${d.alternatives.map(a => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600">${a}</span>`).join('')}
                       </div>
@@ -532,7 +533,9 @@ function doGet(e) {
         <div class="p-6 sm:p-8 space-y-8">
           <div class="space-y-3">
             <h2 class="text-xl font-extrabold text-slate-900">Design Space Proposto (Visão Geral)</h2>
-            <p class="text-sm text-slate-600">Um Design Space organiza, de forma estruturada, as dimensões e alternativas de decisão para o planejamento de uma solução. Este modelo é fruto de uma Revisão Sistemática da Literatura sobre avaliação da aprendizagem colaborativa em projetos de Engenharia de Software, reunindo em 12 dimensões as possibilidades avaliativas identificadas na área.</p>
+            <div class="p-4 rounded-xl bg-brand-50/70 border border-brand-100 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <p>Um <strong>Design Space</strong> organiza, de forma estruturada, as dimensões e alternativas de decisão para o planejamento de uma solução. Este modelo é fruto de uma <strong>Revisão Sistemática da Literatura</strong> sobre avaliação da aprendizagem colaborativa em projetos de Engenharia de Software, reunindo em 12 dimensões as possibilidades avaliativas identificadas na área.</p>
+            </div>
             <p class="text-sm text-slate-600">Analise as 12 dimensões e suas alternativas organizadas em quatro categorias antes de responder ao Bloco A e às avaliações por dimensão.</p>
             ${renderDesignSpaceGrid()}
           </div>
@@ -741,7 +744,7 @@ function doGet(e) {
 
     function bindStepInputs() {
       document.querySelectorAll('input[name="tcle_choice"]').forEach(el => {
-        el.addEventListener('change', () => { formState.tcle = el.value; renderStep(); });
+        el.addEventListener('change', () => { formState.tcle = el.value; renderStep(false); });
       });
 
       if (currentStep === 1) {
@@ -762,7 +765,7 @@ function doGet(e) {
               if (name === 'a4') {
                 document.getElementById('a4-outro-wrap').classList.toggle('hidden', el.value !== 'Outro');
               }
-              renderStep();
+              renderStep(false);
             });
           });
         });
@@ -773,7 +776,7 @@ function doGet(e) {
         document.querySelectorAll('.likert-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             formState.dims[btn.dataset.dim][btn.dataset.field] = Number(btn.dataset.val);
-            renderStep();
+            renderStep(false);
           });
         });
         const sugEl = document.getElementById(`dim-sug-${d.id}`);
@@ -782,7 +785,7 @@ function doGet(e) {
 
       if (currentStep === 14) {
         document.querySelectorAll('input[name="n1_1"]').forEach(el => {
-          el.addEventListener('change', () => { formState.n1_1 = el.value; renderStep(); });
+          el.addEventListener('change', () => { formState.n1_1 = el.value; renderStep(false); });
         });
         const n2 = document.getElementById('field-n1-2');
         if (n2) n2.addEventListener('input', () => { formState.n1_2 = n2.value; });
