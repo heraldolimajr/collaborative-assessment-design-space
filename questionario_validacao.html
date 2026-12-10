@@ -257,7 +257,8 @@ function doGet(e) {
     const STORAGE_KEY_PASS = 'ds_prof_dash_pass_v1';
     const STORAGE_KEY_GAS = 'ds_prof_gas_cfg_v1';
 
-    let currentStep = 0; // 0: TCLE, 1: Bloco A + Overview, 2..13: D1..D12, 14: Bloco N, 15: Success/Declined
+    let currentStep = 0;
+    let isSubmitting = false; // 0: TCLE, 1: Bloco A + Overview, 2..13: D1..D12, 14: Bloco N, 15: Success/Declined
     let formState = createEmptyFormState();
     let submissions = loadStorage(STORAGE_KEY_SUBMISSIONS, []);
     let dashUnlocked = false;
@@ -860,46 +861,67 @@ function doGet(e) {
     });
 
     document.getElementById('btn-submit').addEventListener('click', async () => {
+      if (isSubmitting) return;
       if (!validateCurrentStep()) return;
-      const payload = {
-        timestamp: new Date().toISOString(),
-        tcle: 'Li o TCLE, fui devidamente esclarecido(a) e ACEITO voluntariamente participar da pesquisa.',
-        a1: formState.a1,
-        a2: formState.a2,
-        a4: formState.a4 === 'Outro' ? (formState.a4Outro || 'Outro') : formState.a4,
-        a6: formState.a6,
-        a7: formState.a7,
-        a8: formState.a8,
-        a9: formState.a9,
-        a10: formState.a10,
-        dims: JSON.parse(JSON.stringify(formState.dims)),
-        n1_1: formState.n1_1,
-        n1_2: formState.n1_2
-      };
 
-      submissions.unshift(payload);
-      saveStorage(STORAGE_KEY_SUBMISSIONS, submissions);
+      const btnSubmit = document.getElementById('btn-submit');
+      const btnPrev = document.getElementById('btn-prev');
+      const originalHtml = btnSubmit.innerHTML;
 
-      const gasCfg = loadStorage(STORAGE_KEY_GAS, { url: 'https://script.google.com/macros/s/AKfycbwT-booFIzIBlJnihK88dmPqO0JHTWV1aSjr8YZOpRjhgLr5zkdI82jn06PgNu1KWuTLQ/exec' });
-      if (!gasCfg.url) gasCfg.url = 'https://script.google.com/macros/s/AKfycbwT-booFIzIBlJnihK88dmPqO0JHTWV1aSjr8YZOpRjhgLr5zkdI82jn06PgNu1KWuTLQ/exec';
-      if (gasCfg.url) {
-        try {
-          await fetch(gasCfg.url, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          showToast('Enviado para a planilha e salvo localmente!', 'success');
-        } catch (_) {
-          showToast('Salvo localmente. Não foi possível contatar o Apps Script.', 'warn');
+      isSubmitting = true;
+      btnSubmit.disabled = true;
+      btnPrev.disabled = true;
+      btnSubmit.classList.add('opacity-75', 'cursor-not-allowed');
+      btnSubmit.innerHTML = `<svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg><span>Enviando...</span>`;
+
+      try {
+        const payload = {
+          timestamp: new Date().toISOString(),
+          tcle: 'Li o TCLE, fui devidamente esclarecido(a) e ACEITO voluntariamente participar da pesquisa.',
+          a1: formState.a1,
+          a2: formState.a2,
+          a4: formState.a4 === 'Outro' ? (formState.a4Outro || 'Outro') : formState.a4,
+          a6: formState.a6,
+          a7: formState.a7,
+          a8: formState.a8,
+          a9: formState.a9,
+          a10: formState.a10,
+          dims: JSON.parse(JSON.stringify(formState.dims)),
+          n1_1: formState.n1_1,
+          n1_2: formState.n1_2
+        };
+
+        submissions.unshift(payload);
+        saveStorage(STORAGE_KEY_SUBMISSIONS, submissions);
+
+        const gasCfg = loadStorage(STORAGE_KEY_GAS, { url: 'https://script.google.com/macros/s/AKfycbwT-booFIzIBlJnihK88dmPqO0JHTWV1aSjr8YZOpRjhgLr5zkdI82jn06PgNu1KWuTLQ/exec' });
+        if (!gasCfg.url) gasCfg.url = 'https://script.google.com/macros/s/AKfycbwT-booFIzIBlJnihK88dmPqO0JHTWV1aSjr8YZOpRjhgLr5zkdI82jn06PgNu1KWuTLQ/exec';
+        if (gasCfg.url) {
+          try {
+            await fetch(gasCfg.url, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            showToast('Enviado para a planilha e salvo localmente!', 'success');
+          } catch (_) {
+            showToast('Salvo localmente. Não foi possível contatar o Apps Script.', 'warn');
+          }
+        } else {
+          showToast('Resposta registrada com sucesso!', 'success');
         }
-      } else {
-        showToast('Resposta registrada com sucesso!', 'success');
-      }
 
-      currentStep = 15;
-      renderStep();
+        currentStep = 15;
+        renderStep();
+      } finally {
+        isSubmitting = false;
+        btnSubmit.disabled = false;
+        btnPrev.disabled = false;
+        btnSubmit.classList.remove('opacity-75', 'cursor-not-allowed');
+        btnSubmit.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
     });
 
     function closeDsModal() {
